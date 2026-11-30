@@ -1,0 +1,23 @@
+---
+# noqa: jinja[spacing]
+modelship_variant: >-
+  {%- if modelship_head_node -%}
+  thin
+  {%- elif fact_workspace_has_gpu -%}
+  cuda
+  {%- else -%}
+  cpu
+  {%- endif -%}
+modelship_venv: "{{ modelship_home }}/.modelship/envs/{{ modelship_variant }}/.venv"
+modelship_default_env:
+  MSHIP_TRUSTED_IDENTITY_HEADER: "{{ modelship_auth_header }}"
+  MSHIP_RAY_AUTH: "{{ (modelship_ray_auth_token | length) > 0 | ternary(true, false) }}"
+  MSHIP_RAY_AUTH_TOKEN: "{{ modelship_ray_auth_token }}"
+  MSHIP_LOG_LEVEL: "{{ ('molecule-notest' in ansible_skip_tags) | ternary('DEBUG', 'INFO') }}"
+  MSHIP_STATE_STORE: "{{ modelship_config_storage }}"
+  MSHIP_REDIS_PASSWORD: "{{ modelship_redis_password }}"
+  MSHIP_CACHE_DIR: "" # TODO
+  MSHIP_LOG_TARGET: console # TODO
+  MSHIP_HOME: "{{ modelship_home }}/.modelship"
+  MSHIP_VARIANT: "{{ modelship_variant }}"
+modelship_final_env: "{{ modelship_default_env | combine(modelship_env) }}"
