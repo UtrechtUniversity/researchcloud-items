@@ -1,0 +1,20 @@
+---
+modelship_user: modelship
+modelship_home: /home/{{ modelship_user }}
+modelship_admin_group: ""
+modelship_ray_auth_token: ""
+modelship_service_name: modelship
+modelship_src_token: ""
+modelship_config_path: ""
+modelship_auth_header: REMOTE_USER
+modelship_oauth: false
+modelship_config_storage: "memory://"
+modelship_redis_password: ""
+modelship_env: {}
+modelship_head_node: true
+modelship_do_setup: true
+modelship_max_workers: '6'
+modelship_head_node_address: ""
+modelship_autocaler_env_file: "{{ modelship_home }}/modelship.env" # needs to overriden in molecule tests
+modelship_version: ""
+modelship_python_version: ""

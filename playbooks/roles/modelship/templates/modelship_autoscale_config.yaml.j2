@@ -1,0 +1,51 @@
+# Ray cluster configuration for the SRC node provider.
+# Uses https://github.com/UtrechtUniversity/src-ray-provider
+cluster_name: Modelship Cluster
+
+provider:
+  type: external
+  module: src_ray_provider.node_provider.ResearchCloudNodeProvider
+  co_name: "{{ ray_src_co_name }}"
+  wallet_name: "{{ ray_src_wallet_name }}"
+  cloud_name: "{{ ray_src_cloud_name }}"
+  head_workspace_id: "{{ ray_src_workspace_id }}"
+  resume_paused_workspaces: "{{ ray_src_resume_workspaces | string | lower }}"
+  default_worker_catalog_item_name: "Modelship Worker"
+
+auth:
+  ssh_user: ray
+  ssh_private_key: "{{ ray_created_user.ssh_key_file }}"
+  ssh_public_key: "{{ ray_created_user.ssh_key_file }}.pub"
+
+head_node_type: head
+available_node_types:
+  head:
+    min_workers: 0
+    max_workers: 0
+    resources: {"CPU": 0}
+    node_config:
+      catalog_item_name: "{{ ray_src_catalog_item }}"
+      size_flavour_name: "{{ ray_src_size_flavour }}"
+  worker:
+    min_workers: 0
+    resources: {"CPU": 2}
+    node_config:
+      num_cpu: 2
+
+max_workers: {{ ray_src_max_workers }} # Global cap on worker nodes across the whole cluster
+
+# These need to be defined but can be left empty if not needed.
+initialization_commands: []
+worker_setup_commands:
+  - if which nvidia-smi &>/dev/null; then MSHIP_VARIANT=cuda; else MSHIP_VARIANT=cpu; fi; echo 'export MSHIP_VARIANT=$MSHIP_VARIANT' >> .bashrc
+  - source modelship.env && uv tool install --python ###MSHIP_INSTALLED_PYTHON_VERSION### mship==###MSHIP_INSTALLED_VERSION###
+  - uv tool run mship bootstrap
+worker_start_ray_commands:
+  - source modelship.env && .local/bin/mship join
+head_setup_commands: []
+file_mounts: {}
+cluster_synced_files: []
+file_mounts_sync_continuously: false
+rsync_exclude: []
+rsync_filter: []
+setup_commands: []
