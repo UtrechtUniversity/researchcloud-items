@@ -70,6 +70,7 @@ Store the token securely (for example, as a ResearchCloud secret) and use the sa
 | `ray_setup` | `true` | Create and start the systemd service. Set to `false` to install and configure Ray without creating that service -- this is the behavior required when creating a Ray cluster with `ray up`. |
 | `ray_fail_hard` | `false` | When `true`, fail the role if the Ray status check after a service restart does not report the cluster as active. |
 | `ray_service_prefix` | `""` | Optional prefix for the systemd service name, allowing multiple Ray services on one machine. |
+| `ray_service_template` | `ray.service.j2` | Path to template file to render the Ray systemd service definition. |
 | `ray_log_to_stderr` | `false` | Add the explicit `RAY_LOG_TO_STDERR=1` setting to the systemd service environment. |
 | `ray_tmp_dir` | `/tmp/ray` | Path to the temporary directory that Ray should use for data and sockets. |
 | `ray_src_max_workers` | `6` | Maximum number of total nodes for the Ray SURF ResearchCloud autoscaler cluster definition. |

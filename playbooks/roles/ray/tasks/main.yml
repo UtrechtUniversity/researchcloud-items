@@ -183,7 +183,7 @@
 - name: Create Ray systemd service
   when: ray_setup
   ansible.builtin.template:
-    src: ray.service.j2
+    src: "{{ ray_service_template }}"
     dest: /etc/systemd/system/{{ ray_service_name }}.service
     owner: root
     group: root
