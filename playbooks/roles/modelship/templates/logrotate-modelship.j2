@@ -1,0 +1,15 @@
+{% set paths = ['/var/log/modelship/*.log'] %}
+{% if modelship_head_node %}
+{% set paths = paths + ['/var/log/modelship/autoscaler/*.log'] %}
+{% endif %}
+{% for p in paths %}
+{{ p }} {
+  hourly
+  rotate 5
+  size 50M
+  compress
+  delaycompress
+  missingok
+  copytruncate
+}
+{% endfor %}

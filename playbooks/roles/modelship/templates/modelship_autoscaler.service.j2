@@ -1,0 +1,38 @@
+[Unit]
+Description=ResearchCloud autoscaler for Modelship
+After=network.target {{ modelship_service_name }}.service
+Wants=network.target
+Requires={{ modelship_service_name }}.service
+PartOf={{ modelship_service_name }}.service
+
+[Service]
+Type=simple
+User={{ modelship_user }}
+WorkingDirectory={{ modelship_home }}
+EnvironmentFile={{ modelship_autocaler_env_file }}
+Environment="PATH={{ modelship_venv }}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+ExecStartPre={{ modelship_home }}/.modelship/envs/{{ modelship_variant }}/.venv/bin/ray status --address=${RAY_ADDRESS}
+ExecStart={{ modelship_home }}/.modelship/envs/{{ modelship_variant }}/.venv/bin/python -m ray.autoscaler._private.monitor \
+    --gcs-address=${RAY_ADDRESS} \
+    --autoscaling-config={{ modelship_home }}/ray_bootstrap_config.yaml \
+    --logs-dir=/var/log/modelship/autoscaler
+
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+KillSignal=SIGTERM
+
+# Hardening
+NoNewPrivileges=true
+{% if not 'molecule-notest' in ansible_skip_tags %}
+ProtectSystem=full
+{% endif %}
+
+LogsDirectory=modelship/autoscaler
+LogsDirectoryMode=0750
+UMask=0027
+
+Environment=TMPDIR=/tmp/
+
+[Install]
+WantedBy=multi-user.target

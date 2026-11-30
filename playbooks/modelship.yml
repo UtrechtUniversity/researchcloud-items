@@ -1,0 +1,54 @@
+---
+- name: Install Modelship
+  hosts: all
+  gather_facts: false
+  vars:
+    username: modelship
+    mship_real_bin: /home/modelship/.local/bin/mship   # uv tool bin dir for that user
+  roles:
+    - role: modelship
+      vars:
+        modelship_head_node: "{{ head_node | default(true, true) }}"
+        modelship_user: "{{ username }}"
+        modelship_admin_group: "{{ admin_group | default('') }}"
+        modelship_head_node_address: "{{ ray_address | default('') }}"
+        modelship_ray_auth_token: "{{ ray_auth_token | default('') }}"
+        modelship_config_path: "{{ config_path | default('') }}"
+        modelship_auth_header: REMOTE_USER
+        modelship_oauth: false
+        modelship_do_setup: "{{ do_setup | default(true, true) }}"
+        modelship_version: "{{ version | default('') }}"
+        modelship_python_version: "{{ python_version | default('') }}"
+    - role: nginx_reverse_proxy
+      when: expose_api | default(false, true) | bool
+      vars:
+        nginx_reverse_proxy_debug: "{{ 'molecule-notest' in ansible_skip_facts | ternary(true, false) }}"
+        nginx_reverse_proxy_locations:
+          - name: modelship # testing using the Galaxy component Nginx config
+            location: "{{ base_path | default('/', true) }}"
+            proxy_pass: http://localhost:8080
+            auth: sram
+  tasks:
+    - name: Allow configured group to use modelship command
+      when: (admin_group | length) > 0
+      block:
+        - name: Alias mship command
+          ansible.builtin.copy:
+            dest: /usr/local/bin/mship_deploy
+            owner: root
+            group: root
+            mode: "755"
+            content: |
+              #!/bin/sh
+              # Managed by Ansible. Runs mship as {{ username }} via sudo.
+              exec sudo -H -u {{ username }} {{ mship_real_bin }} deploy "$@"
+
+        - name: Set sudoers rules
+          community.general.sudoers:
+            name: "{{ admin_group }}-mship"
+            state: present
+            group: "{{ admin_group }}"
+            runas: "{{ username }}"
+            nopassword: true
+            commands:
+              - "{{ mship_real_bin }} deploy"

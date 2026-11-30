@@ -1,0 +1,67 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Modelship service is up
+      ansible.builtin.shell:
+        cmd: "{{ item }}"
+      with_items:
+        - systemctl is-active head_modelship.service
+        - systemctl is-active worker_modelship.service
+        - systemctl show head_modelship.service -p ExecStopPost | grep -q 'ray down' # ensure an ExecStopPost is defined, which in production is needed to destroy all worker workspaces on service stop.
+
+    - name: Test dashboard up
+      ansible.builtin.uri:
+        url: http://0.0.0.0:8265/
+      retries: 10
+      delay: 1
+
+    - name: Test Ray cluster resources
+      become_user: modelship
+      become: true
+      ansible.builtin.command:
+        cmd: /home/modelship/.modelship/envs/thin/.venv/bin/ray list nodes
+      environment:
+        RAY_ADDRESS: "test-modelship:6380"
+        RAY_AUTH_TOKEN: "foobar"
+        RAY_AUTH_MODE: "token"
+      register: test_job_output
+      until: '"CPU:" in test_job_output.stdout'
+      retries: 10
+      delay: 1
+
+    - name: Test auth (should fail)
+      become_user: modelship
+      become: true
+      ansible.builtin.command:
+        cmd: /home/modelship/.modelship/envs/thin/.venv/bin/ray status
+      environment:
+        RAY_ADDRESS: "test-modelship:6380"
+        RAY_AUTH_TOKEN: "foobar_wrong"
+        RAY_AUTH_MODE: "token"
+      register: test_job_output
+      failed_when: not 'InvalidAuthToken' in test_job_output.stderr
+
+    # The SRC autoscaler should have started, but failed because no valid SRC info was passed in.
+    - name: Autoscaler service started but failed
+      ansible.builtin.command:
+        cmd: 'grep -q "{{ item }}" /var/log/modelship/autoscaler/monitor.log'
+      with_items:
+        - 'Monitor started'
+        - 'ValueError: provider config'
+
+    # The role implements logic to extract the exact python and mship versions used when installing with uv.
+    # This test ensures this logic works correctly and yields sane versions.
+    - name: Autoscaler config contains exact python and mship versions
+      ansible.builtin.command:
+        argv:
+          - grep
+          - -qE
+          - -e
+          - "{{ item }}"
+          - /home/modelship/ray_bootstrap_config.yaml
+      changed_when: false
+      with_items:
+        - '--python [0-9]+\.[0-9]+\.[0-9]+'
+        - 'mship==[0-9]+\.[0-9]+\.[0-9]+'

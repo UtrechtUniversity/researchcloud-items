@@ -1,0 +1,119 @@
+---
+- name: Include role Ray and install mship
+  ansible.builtin.include_role:
+    name: ray
+  vars:
+    ray_user: "{{ modelship_user }}"
+    ray_head_node: "{{ modelship_head_node }}"
+    ray_head_node_address: "{{ modelship_head_node_address }}"
+    ray_head_node_port: "6380"
+    ray_env: "{{ modelship_final_env }}"
+    ray_venv: "{{ modelship_venv }}"
+    ray_create_venv: false
+    ray_src_token: "{{ modelship_src_token | default('') }}"
+    ray_auth_token: "{{ modelship_ray_auth_token | default('') }}"
+    ray_fail_hard: false
+    ray_setup: true
+    ray_service_name: "{{ modelship_service_name }}"
+    ray_service_template: templates/modelship.service.j2
+    ray_autoscale: true
+    ray_autoscale_config: "templates/modelship_autoscale_config.yaml.j2"
+    ray_src_max_workers: "{{ modelship_max_workers }}"
+    ray_python_version: "{{ modelship_python_version }}"
+
+- name: Bootstrap
+  when: modelship_do_setup
+  become: true
+  become_user: "{{ modelship_user }}"
+  block:
+
+    - name: Install mship
+      ansible.builtin.command:
+        cmd: >-
+          uv -v tool install
+          {% if (modelship_python_version | length) > 0 %}
+          --python {{ modelship_python_version }}
+          {% endif %}
+          {% if (modelship_version | length) > 0 %}
+          mship=={{ modelship_version }}
+          {% else %}
+          mship
+          {% endif %}
+        creates: "{{ modelship_home }}/.local/bin/mship"
+
+    - name: Get mship version info
+      when: modelship_head_node
+      ansible.builtin.command:
+        cmd: uv -v pip show mship
+      register: modelship_info
+      changed_when: false
+      environment:
+        VIRTUAL_ENV: "{{ modelship_home }}/.local/share/uv/tools/mship"
+
+    - name: Set installed mship versions
+      when: modelship_head_node
+      ansible.builtin.set_fact:
+        modelship_installed_version: "{{ modelship_info.stdout | regex_search('Version: (\\d+\\.\\d+(\\.\\d+)?)', '\\1') | first }}"
+        modelship_installed_python_version: "{{ modelship_info.stderr | regex_search('Using Python (\\d+\\.\\d+(\\.\\d+)?)', '\\1') | first }}"
+
+    - name: Bootstrap mship and create venv
+      ansible.builtin.command:
+        cmd: uv tool run mship bootstrap --{{ modelship_variant }}
+        creates: "{{ modelship_venv }}"
+
+    - name: Install SRC autoscaler library
+      when: modelship_head_node
+      tags: molecule-idempotence-notest
+      ansible.builtin.command:
+        cmd: uv pip install git+https://github.com/UtrechtUniversity/src-ray-provider.git
+      environment:
+        VIRTUAL_ENV: "{{ modelship_venv }}"
+      notify:
+        - Restart autoscaler systemd service
+
+    - name: Add venv to .bashrc PATH
+      ansible.builtin.lineinfile:
+        path: "/home/{{ modelship_user }}/.bashrc"
+        line: 'export PATH="{{ modelship_venv }}/bin/:$PATH"'
+        state: present
+
+- name: Replace version placeholders in autoscaler config
+  when:
+    - modelship_head_node
+    - modelship_do_setup
+  ansible.builtin.replace:
+    path: "{{ modelship_home }}/ray_bootstrap_config.yaml"
+    regexp: "{{ item.regexp }}"
+    replace: "{{ item.replace }}"
+  with_items:
+    - regexp: '###MSHIP_INSTALLED_PYTHON_VERSION###'
+      replace: "{{ modelship_installed_python_version }}"
+    - regexp: '###MSHIP_INSTALLED_VERSION###'
+      replace: "{{ modelship_installed_version }}"
+
+- name: Add separate service for SRC autoscaler
+  when: modelship_head_node
+  ansible.builtin.template:
+    src: modelship_autoscaler.service.j2
+    dest: /etc/systemd/system/modelship_autoscaler.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Restart autoscaler systemd service
+
+- name: Create log dir
+  ansible.builtin.file:
+    path: /var/log/modelship
+    state: directory
+    owner: "{{ modelship_user }}"
+    group: "{{ modelship_user }}"
+    mode: "0750"
+
+- name: Enable logrotation
+  ansible.builtin.template:
+    src: logrotate-modelship.j2
+    dest: /etc/logrotate.d/modelship
+    owner: root
+    group: root
+    mode: "0644"

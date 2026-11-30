@@ -1,0 +1,7 @@
+---
+- name: Restart autoscaler systemd service
+  ansible.builtin.systemd:
+    name: modelship_autoscaler
+    state: restarted
+    enabled: true
+    daemon_reload: true
