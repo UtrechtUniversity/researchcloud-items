@@ -113,6 +113,7 @@
           {%- endif -%}
 
 - name: Setup venv
+  when: ray_create_venv
   block:
     - name: Create venv
       ansible.builtin.command:

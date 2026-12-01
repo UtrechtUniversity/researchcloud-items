@@ -67,6 +67,8 @@ Store the token securely (for example, as a ResearchCloud secret) and use the sa
 | `ray_version` | `""` | Optional pip version specifier appended to the Ray package name, for example `==2.40.0`. |
 | `ray_user_extras` | `""` | Optional comma-separated Ray package extras. Empty installs the `default` and `client` extras. |
 | `ray_env` | `""` | Optional comma-separated environment variables in `NAME=VALUE` form, added to the Ray environment. Can also pass in a dict. |
+| `ray_venv` | `/opt/ray` | Path to the venv. |
+| `ray_create_venv` | `true` | Toggle to disable creating the venv and installing packages into it. |
 | `ray_setup` | `true` | Create and start the systemd service. Set to `false` to install and configure Ray without creating that service -- this is the behavior required when creating a Ray cluster with `ray up`. |
 | `ray_fail_hard` | `false` | When `true`, fail the role if the Ray status check after a service restart does not report the cluster as active. |
 | `ray_service_prefix` | `""` | Optional prefix for the systemd service name, allowing multiple Ray services on one machine. |
