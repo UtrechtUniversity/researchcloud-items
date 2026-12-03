@@ -65,6 +65,7 @@ These are the main playbook inputs. For role-level settings and defaults, see th
 | `python_version` | `""` | Optional Python version for the Ray virtual environment. |
 | `version` | `""` | Optional Ray version to install. |
 | `env` | `""` | Optional comma-separated environment variables in `NAME=VALUE` form. |
+| `create_venv` | `true` | Optional boolean that determines whether the component should create the Ray venv, or let this be done by some other process. |
 | `fail_hard` | `false` | Fail the play if the Ray service is not active after restart. |
 | `src_max_workers` | `6` | Maximum number of total nodes for the Ray SURF ResearchCloud autoscaler cluster definition. |
 | `src_co_name` | `""` | CO name for the Ray SURF ResearchCloud autoscaler cluster definition. |
