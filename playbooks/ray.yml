@@ -12,6 +12,7 @@
         ray_client_server_port: "{{ rclient_server_port | default('10001', true) }}"
         ray_head_node_port: "{{ head_node_port | default('6379', true) }}"
         ray_env: "{{ env | default('') }}"
+        ray_create_venv: "{{ create_venv | default(true, true) | bool }}"
         ray_src_token: "{{ src_token | default('') }}"
         ray_auth_token: "{{ auth_token | default('') }}"
         ray_public_key: "{{ public_key | default('') }}"

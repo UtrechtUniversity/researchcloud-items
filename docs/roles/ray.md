@@ -66,12 +66,15 @@ Store the token securely (for example, as a ResearchCloud secret) and use the sa
 | `ray_python_version` | `""` | Python version for the virtual environment. Empty uses the system Python available to `uv`. |
 | `ray_version` | `""` | Optional pip version specifier appended to the Ray package name, for example `==2.40.0`. |
 | `ray_user_extras` | `""` | Optional comma-separated Ray package extras. Empty installs the `default` and `client` extras. |
-| `ray_env` | `""` | Optional comma-separated environment variables in `NAME=VALUE` form, added to the Ray environment. |
+| `ray_env` | `""` | Optional comma-separated environment variables in `NAME=VALUE` form, added to the Ray environment. Can also pass in a dict. |
+| `ray_venv` | `/opt/ray` | Path to the venv. |
+| `ray_create_venv` | `true` | Toggle to disable creating the venv and installing packages into it. |
 | `ray_setup` | `true` | Create and start the systemd service. Set to `false` to install and configure Ray without creating that service -- this is the behavior required when creating a Ray cluster with `ray up`. |
 | `ray_fail_hard` | `false` | When `true`, fail the role if the Ray status check after a service restart does not report the cluster as active. |
 | `ray_service_prefix` | `""` | Optional prefix for the systemd service name, allowing multiple Ray services on one machine. |
+| `ray_service_template` | `ray.service.j2` | Path to template file to render the Ray systemd service definition. |
 | `ray_log_to_stderr` | `false` | Add the explicit `RAY_LOG_TO_STDERR=1` setting to the systemd service environment. |
-| `ray_tmp_dir` | `/tmp/ray` | Path to the temporary directory that Ray should use for data and sockets. |
+| `ray_tmp_dir` | `/tmp/` | Path to the temporary directory that Ray should use for data and sockets. |
 | `ray_src_max_workers` | `6` | Maximum number of total nodes for the Ray SURF ResearchCloud autoscaler cluster definition. |
 | `ray_src_co_name` | `""` | CO name for the Ray SURF ResearchCloud autoscaler cluster definition. |
 | `ray_src_wallet_name` | `""` | Wallet name for the Ray SURF ResearchCloud autoscaler cluster definition. |

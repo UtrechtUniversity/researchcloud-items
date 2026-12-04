@@ -3,6 +3,14 @@
   hosts: all
   gather_facts: false
   tasks:
+    - name: Ray service service is up
+      ansible.builtin.shell:
+        cmd: "{{ item }}"
+      with_items:
+        - systemctl is-active ray_head.service
+        - systemctl is-active ray_head.service
+        - systemctl show ray_head.service -p ExecStopPost | grep -q 'ray down' # ensure an ExecStopPost is defined, which in production is needed to destroy all worker workspaces on service stop.
+
     - name: Test dashboard up
       ansible.builtin.uri:
         url: http://0.0.0.0:8265/

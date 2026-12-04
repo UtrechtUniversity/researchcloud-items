@@ -1,0 +1,35 @@
+[Unit]
+Description={{ ray_service_name  }}
+After=network.target
+
+[Service]
+Type=exec
+User={{ modelship_user }}
+WorkingDirectory={{ modelship_home }}
+EnvironmentFile={{ modelship_home }}/{{ ray_service_name  }}.env
+Environment="PATH={{ modelship_venv }}/bin:{{ modelship_home }}/.local/bin/:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+{% if ray_head_node %}
+ExecStart={{ modelship_home }}/.local/bin/mship start
+ExecStopPost={{ modelship_venv }}/bin/ray down -y /home/{{ modelship_user }}/ray_bootstrap_config.yaml
+{% else %}
+ExecStart={{ modelship_home }}/.local/bin/mship join --gcs-address ${RAY_ADDRESS}
+{% endif %}
+ExecStop=mship stop
+ExecStopPost=/usr/bin/rm -rf {{ ray_tmp_dir }}
+Restart=on-failure
+
+Environment=TMPDIR={{ ray_tmp_dir }}
+LogsDirectory=modelship
+StandardOutput=append:/var/log/modelship/{{ ray_service_name }}.log
+StandardError=append:/var/log/modelship/{{ ray_service_name }}.log
+
+# Ray needs high limits
+TasksMax=infinity
+LimitNPROC=infinity
+# linux default max:
+LimitNOFILE=1048576
+LimitSTACK=8388608
+MemoryMax=infinity
+
+[Install]
+WantedBy=multi-user.target
