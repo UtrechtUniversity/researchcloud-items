@@ -19,7 +19,7 @@
     # Run as root to allow bypassing ulimits.
     - name: Start ray with fake autoscale
       ansible.builtin.shell: >-
-        ulimit -n 1048576; ulimit -u 1048576;
+        ulimit -n 1048576; ulimit -u 1048576; export RAY_AUTH_MODE=disabled;
         /opt/ray/bin/ray start
         --autoscaling-config=/home/ray/fake_multi_node.yaml
         --head --disable-usage-stats --block
