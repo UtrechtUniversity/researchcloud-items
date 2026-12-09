@@ -1,0 +1,69 @@
+# Role modelship
+[back to index](../index.md#Roles)
+
+## Summary
+
+Installs Modelship and configures it to run on a Ray cluster. The role supports a cluster head with SURF ResearchCloud autoscaling, as well as worker nodes that join an existing head.
+
+## Requires
+
+- Ubuntu 24.04 (Noble)
+- `uv` available on the target system
+
+## Description
+
+The role installs `mship` for the configured user (`modelship` by default), bootstraps a Modelship virtual environment, and configures Ray through the [Ray role](./ray.md). On a head node, it also installs the SURF ResearchCloud Ray provider and configures a separate autoscaler systemd service. On a worker node, Modelship joins the configured Ray head.
+
+The Modelship API service and autoscaler logs are written under `/var/log/modelship`. The role derives the Modelship variant from the node type and GPU availability: head nodes use the `thin` variant, while workers use `cuda` when a GPU is detected and `cpu` otherwise.
+
+The environment passed to Modelship includes the configured trusted-identity header (`REMOTE_USER` for SRAM), Ray authentication settings, and state-store settings. Use `modelship_env` to add or override environment values. Keep `modelship_ray_auth_token`, `modelship_src_token`, and `modelship_redis_password` secret.
+
+### Example usage
+
+```yaml
+- hosts: all
+  roles:
+    - role: modelship
+      vars:
+        modelship_head_node: true
+        modelship_src_token: "{{ vault_src_token }}"
+```
+
+For a worker, set `modelship_head_node: false`, configure `modelship_head_node_address`, and use the same `modelship_ray_auth_token` as the head when Ray authentication is enabled.
+
+## Variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `modelship_user` | `modelship` | Account used to install and run Modelship. |
+| `modelship_home` | `/home/{{ modelship_user }}` | Home directory for the Modelship account. |
+| `modelship_admin_group` | `""` | Optional group granted passwordless access to the `mship_deploy` command. |
+| `modelship_ray_auth_token` | `""` | Optional Ray authentication token. Treat it as a secret and configure the same value on all cluster nodes. |
+| `modelship_service_name` | `modelship` | Name used for the Modelship Ray systemd service. |
+| `modelship_src_token` | `""` | SURF ResearchCloud API token used by the Ray provider autoscaler. Treat it as a secret. |
+| `modelship_config_path` | `""` | Reserved input; currently not consumed by the role. |
+| `modelship_auth_header` | `REMOTE_USER` | Trusted identity header passed to Modelship as `MSHIP_TRUSTED_IDENTITY_HEADER`. |
+| `modelship_oauth` | `false` | Reserved input; currently not consumed by the role. |
+| `modelship_config_storage` | `memory://` | State-store URI passed as `MSHIP_STATE_STORE`. |
+| `modelship_redis_password` | `""` | Redis password passed as `MSHIP_REDIS_PASSWORD`. Treat it as a secret. |
+| `modelship_env` | `{}` | Additional Modelship environment values; these override the role's default environment values when keys overlap. |
+| `modelship_head_node` | `true` | Whether this node is the Ray head or a worker. |
+| `modelship_do_setup` | `true` | Run the Modelship installation and bootstrap steps. |
+| `modelship_max_workers` | `"6"` | Maximum number of worker nodes in the provider-managed Ray cluster. |
+| `modelship_head_node_address` | `""` | Ray head address to use on a worker node. |
+| `modelship_autocaler_env_file` | `{{ modelship_home }}/modelship.env` | Environment file used by the autoscaler service. The variable is spelled `autocaler` in the role. |
+| `modelship_version` | `""` | Optional `mship` version to install. Empty installs the latest available version. |
+| `modelship_python_version` | `""` | Optional Python version used to install `mship`. |
+
+The role computes `modelship_variant` and `modelship_venv` from the node type and GPU availability. For the other available Ray and provider settings, see the [Ray role variables](./ray.md#variables).
+
+## See also
+
+- [Playbook modelship](../playbooks/modelship.md) for the SURF ResearchCloud component playbook
+- [Role ray](./ray.md) for Ray cluster and provider settings
+- [Modelship package](https://pypi.org/project/mship/)
+
+## History
+2026 Written by Dawa Ometto (Utrecht University)
+
+[back to index](../index.md#Roles)

@@ -1,0 +1,55 @@
+# Playbook modelship
+[back to index](../index.md#Playbooks)
+
+## Summary
+
+Installs Modelship on a SURF ResearchCloud workspace to serve models using Ray. The playbook configures a Ray head and autoscaler, and can optionally expose the Modelship API through the SRC Nginx environment with SRAM authentication.
+
+## Properties
+
+Status: Supported
+
+## Requires
+
+- SURF ResearchCloud workspace running Ubuntu 24.04 (Noble)
+- `uv` available on the workspace
+- The SRC Nginx environment when `expose_api` is enabled
+
+## Description
+
+The playbook installs the `mship` command and bootstraps Modelship in a dedicated `modelship` account. You can configure the playbook to create either a worker node or a head node. For head nodes, the playbook will installs a Ray cluster head and the SURF ResearchCloud Ray provider, which can create worker workspaces as needed.
+
+The Modelship API listens on port 8080. By default, the playbook does not add a reverse proxy. Set `expose_api` to `true` to configure the `nginx_reverse_proxy` role to proxy requests to the API and use SRAM authentication.
+
+The playbook configures the Ray autoscaler on the head. To let it create worker workspaces, provide a ResearchCloud API token and the required provider settings. If you configure a Ray authentication token, use consistent settings for the head and workers. Store all tokens in a ResearchCloud secret or another secure secret store; do not commit secret values to source control. See the [Ray role documentation](../roles/ray.md#autoscaling) for additional information about the underlying Ray autoscaler.
+
+At the moment no models are deployed by default. After the head is working, users need to run `mship deploy`. The playbook optionally (if `admin_group` is set) installs an `mship_deploy` shim, which runs `mship deploy` as the Modelship user. Users in `admin_group` will have access to do this.
+
+## Variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `expose_api` | `false` | Configure the SRC Nginx reverse proxy for the Modelship API, using SRAM authentication. |
+| `base_path` | `/` | URL path at which the reverse proxy serves the API when `expose_api` is enabled. |
+| `head_node` | `true` | Whether this should be a head or a worker node. |
+| `admin_group` | `""` | Optional group granted access to the `mship_deploy` command, which runs `mship deploy` as the Modelship user without a password. |
+| `ray_auth_token` | `""` | Optional Ray cluster authentication token. Treat it as a secret and use consistent settings for the head and workers. |
+| `ray_address` | `""` | Address for workers to connect to. |
+| `config_path` | `""` | Path to a modelship model config yaml to be used at setup. <Currently not used>. |
+| `modelship_src_token` | `""` | SURF ResearchCloud API token for the Ray provider autoscaler. Treat it as a secret. |
+| `do_setup` | `true` | Run the Modelship installation and bootstrap steps. |
+| `version` | `""` | Optional version of `mship` to install. Empty installs the latest available version. |
+| `python_version` | `""` | Optional Python version used to install `mship`. |
+| `modelship_max_workers` | `"6"` | Maximum number of worker nodes in the provider-managed Ray cluster. |
+
+## See also
+
+- [Role modelship](../roles/modelship.md) for role variables and service details
+- [Playbook ray](./ray.md) for a general-purpose Ray cluster
+- [Ray documentation](https://docs.ray.io/)
+- [SURF ResearchCloud Ray provider](https://github.com/UtrechtUniversity/src-ray-provider)
+
+## History
+2026 Written by Dawa Ometto (Utrecht University)
+
+[back to index](../index.md#Playbooks)

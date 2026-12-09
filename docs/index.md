@@ -48,6 +48,7 @@ status should be indicated in the description field of the catalog plugin item.
 - [jupyter_rtc](playbooks/jupyter_rtc.md) add Real-time Collaboration functionality to an existing [JupyterHub](https://jupyterhub.readthedocs.io/).
 - [flask_app](roles/flask_app.md)  serve a Flask app with Nginx, optionally with SRAM authorization.
 - [matlab](playbooks/matlab.md)  Data analysis and simulation suite
+- [modelship](playbooks/modelship.md) serve models using Modelship and Ray, with optional autoscaling and API exposure
 - [miniconda](playbooks/miniconda.md)  Python development
 - [nextflow](playbooks/nextflow.md) [Nextflow](https://nextflow.io) workflow engine
 - [openvscodeserver](playbooks/openvscodeserver.md) installs the OpenVSCode web IDE and serves it for all users
@@ -97,6 +98,7 @@ The status of a role is either Experimental or Supported. Supported roles are su
 - [jupyterhub_standalone_proxy](roles/jupyterhub_standalone_proxy.md) use [Jupyter Standalone Proxy](https://jupyter-server-proxy.readthedocs.io/en/latest/standalone.html) to spawn an arbritary web application running as a logged in user.
 - [keycloak](roles/keycloak.md)
 - [matlab](roles/matlab.md)
+- [modelship](roles/modelship.md) install Modelship on a Ray cluster
 - [miniconda](roles/miniconda.md)
 - [nextflow](playbooks/nextflow.md) [Nextflow](https://nextflow.io) workflow engine
 - [nginx_reverse_proxy](roles/nginx_reverse_proxy.md)
