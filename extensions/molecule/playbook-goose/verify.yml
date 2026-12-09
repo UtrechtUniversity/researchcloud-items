@@ -13,7 +13,7 @@
           - grep
           - -Fqx
           - active_provider: AI-hub
-          - /home/jupyterhub/.config/goose/config.yaml
+          - /home/testuser/.config/goose/config.yaml
       changed_when: false
 
     - name: Test Goose installs the Willma provider config
@@ -22,7 +22,7 @@
         argv:
           - test
           - -f
-          - /home/jupyterhub/.config/goose/custom_providers/willma.json
+          - /home/testuser/.config/goose/custom_providers/willma.json
       changed_when: false
 
     - name: Test JupyterHub forwards Goose API key to spawned servers
