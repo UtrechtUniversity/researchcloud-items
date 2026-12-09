@@ -73,7 +73,7 @@
         python_preference: system
   when: vllm_enabled | bool
 
-- name: Install vLLM package
+- name: Install GPU vLLM package
   become: true
   become_user: "{{ vllm_user }}"
   ansible.builtin.pip:
@@ -82,8 +82,40 @@
     state: present
   environment:
     VIRTUAL_ENV: "{{ vllm_venv }}"
-  when: vllm_enabled | bool
+  when:
+    - vllm_enabled | bool
+    - fact_workspace_has_gpu
   notify: Restart vLLM
+
+- name: Install CPU vLLM package
+  become: true
+  become_user: "{{ vllm_user }}"
+  ansible.builtin.pip:
+    name: "{{ vllm_package }}"
+    executable: uv_pip
+    extra_args: >-
+      --extra-index-url {{ vllm_cpu_index_url }}
+      --index-strategy first-index
+      --torch-backend cpu
+    state: present
+  environment:
+    VIRTUAL_ENV: "{{ vllm_venv }}"
+  when:
+    - vllm_enabled | bool
+    - not fact_workspace_has_gpu
+  notify: Restart vLLM
+
+- name: Set vLLM service environment
+  ansible.builtin.set_fact:
+    vllm_service_environment: >-
+      {{
+        vllm_environment
+        | combine((not fact_workspace_has_gpu) | ternary(
+            {'VLLM_TARGET_DEVICE': 'cpu'},
+            {}
+          ))
+      }}
+  when: vllm_enabled | bool
 
 - name: Install vLLM systemd service
   become: true

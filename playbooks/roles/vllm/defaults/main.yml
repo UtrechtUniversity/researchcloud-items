@@ -6,6 +6,7 @@ vllm_service_name: vllm
 vllm_venv: /opt/vllm
 vllm_python: python3
 vllm_package: vllm
+vllm_cpu_index_url: https://wheels.vllm.ai/nightly/cpu
 vllm_model: Qwen/Qwen2.5-7B-Instruct
 vllm_host: 127.0.0.1
 vllm_port: 8000
