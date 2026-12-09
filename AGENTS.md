@@ -35,6 +35,6 @@ When developing roles or playbooks, keep in mind the guidelines in docs/design_p
 - When running `molecule` tests, prefer this workflow:
     - first run the linter
     - use `molecule converge` first to deploy playbook or role and ensure it works
-    - if not, make changes and try again, without re-creating the container.
+    - if not, diagnose (use `docker exec` or `podman exec` to get debug info from the container), make changes and `converge` again, without re-creating the container.
     - after `converge` succeeds, try `molecule verify`; iterate until succeeds.
     - run `molecule destroy` when done, or when a fresh container is necessary.
