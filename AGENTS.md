@@ -5,7 +5,7 @@ This repo contains an Ansible collection of playbooks and roles, defined in `gal
 - `./playbooks/*.yml`: ansible playbooks
 - `./playbooks/roles/*`: ansible roles
 - `./docs/`: documentation, see below
-- `./molecule`: playbook tests, see below
+- `./extensions/molecule`: playbook tests, see below
 - `./playbooks/roles/*/molecule`: molecule tests, see below
 
 # Linting
@@ -29,7 +29,7 @@ When developing roles or playbooks, keep in mind the guidelines in docs/design_p
 # Testing
 
 - Ensure `molecule` is available. Use the requirements file in `molecule/ext/molecule-src/requirements.txt` to install it if not.
-- Playbook tests are located in the root `molecule/` directory. See "Playbook tests" in `TESTING.md`.
+- Playbook tests are located in the root `molecule/` directory. See "Playbook tests" section in `TESTING.md`.
 - Role tests are located in the `molecule/` directory inside each role's directory. See "Role tests" in `TESTING.md`.
 - Only run tests as part of your development flow if explicitly requested, as molecule tests are expensive. Ask if necessary and if in an interactive chat session.
 - When running `molecule` tests, prefer this workflow:
