@@ -12,7 +12,8 @@
         modelship_user: "{{ username }}"
         modelship_admin_group: "{{ admin_group | default('') }}"
         modelship_head_node_address: "{{ ray_address | default('') }}"
-        modelship_ray_auth_token: "{{ ray_auth_token | default('') }}"
+        modelship_ray_auth_token: "{{ auth_token | default('') }}"
+        modelship_src_token: "{{ src_token | default('') }}"
         modelship_config_path: "{{ config_path | default('') }}"
         modelship_auth_header: REMOTE_USER
         modelship_oauth: false
