@@ -13,7 +13,6 @@
               (WILLMA_API_KEY | default('mock-key')) != 'mock-key'
             )
           }}
-        vllm_model: "{{ goose_vllm_model | default('Qwen/Qwen2.5-1.5B-Instruct') }}"
     - role: goose
       vars:
         jupyterhub_allowed_users_group: jupyterhub

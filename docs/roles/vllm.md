@@ -12,7 +12,7 @@ This role installs [vLLM](https://docs.vllm.ai/) in a dedicated Python virtual e
 
 ## Variables
 
-* `vllm_model`: model identifier to serve; required when enabled
+* `vllm_model`: model identifier to serve; defaults to `Qwen/Qwen2.5-1.5B-Instruct`
 * `vllm_host`: listen address, default `127.0.0.1`
 * `vllm_port`: listen port, default `8000`
 * `vllm_extra_args`: additional arguments passed to `vllm serve`

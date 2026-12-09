@@ -25,7 +25,7 @@ The playbook:
 
 - `WILLMA_API_KEY`: AI hub API key
 - `goose_use_willma`: explicitly enable or disable the AI hub provider
-- `goose_vllm_model`: model served by vLLM when the AI hub is disabled
+- `vllm_model`: model served by vLLM when the AI hub is disabled
 
 ## See also
 
