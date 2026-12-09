@@ -57,6 +57,7 @@
       environment:
         VIRTUAL_ENV: "{{ lookup('env', 'WORKSPACE_ANSIBLE_VENV') | default('/etc/src/venv/ansible_env', true) }}"
         ANSIBLE_COLLECTION_PATHS: "{{ lookup('env', 'ANSIBLE_COLLECTION_PATHS') }}:{{ remote_plugin.script_folder | basename }}"
+        ANSIBLE_REMOTE_TEMP: /tmp
   rescue:
     - name: Debug component failure (stdout)
       when: ansible_on_workspace.stdout_lines | length > 0
