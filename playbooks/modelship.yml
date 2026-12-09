@@ -5,12 +5,13 @@
   vars:
     username: modelship
     mship_real_bin: /home/modelship/.local/bin/mship   # uv tool bin dir for that user
+    _admin_group: "{{ admin_group | default('') }}"
   roles:
     - role: modelship
       vars:
         modelship_head_node: "{{ head_node | default(true, true) }}"
         modelship_user: "{{ username }}"
-        modelship_admin_group: "{{ admin_group | default('') }}"
+        modelship_admin_group: "{{ _admin_group }}"
         modelship_head_node_address: "{{ ray_address | default('') }}"
         modelship_ray_auth_token: "{{ auth_token | default('') }}"
         modelship_src_token: "{{ src_token | default('') }}"
@@ -31,7 +32,7 @@
             auth: sram
   tasks:
     - name: Allow configured group to use modelship command
-      when: (admin_group | length) > 0
+      when: (_admin_group | length) > 0
       block:
         - name: Alias mship command
           ansible.builtin.copy:
@@ -46,9 +47,9 @@
 
         - name: Set sudoers rules
           community.general.sudoers:
-            name: "{{ admin_group }}-mship"
+            name: "{{ _admin_group }}-mship"
             state: present
-            group: "{{ admin_group }}"
+            group: "{{ _admin_group }}"
             runas: "{{ username }}"
             nopassword: true
             commands:
