@@ -50,4 +50,4 @@ Playbooks/components on ResearchCloud are thus only run once; we do not prioriti
 
 Most ResearchCloud catalog items contain certain special SURF components, which configure the OS, access for the "collaborative organisation", and Nginx.
 
-Our playbooks are deployed on ResearchCloud via another special SURF Component, "SRC-External". This runs our playbooks in ansible locally on the VM. See "Playbook tests" section in `TESTING.md`.
+Our playbooks are deployed on ResearchCloud via another special SURF Component, "SRC-External". This runs our playbooks in ansible locally on the VM. See "Playbook tests" section in `TESTING.md`. SRC-External also ensures `uv` is present, as well as a shim for `uv pip` called `uv_pip`.
