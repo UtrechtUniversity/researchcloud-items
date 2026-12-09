@@ -33,7 +33,7 @@ At the moment no models are deployed by default. After the head is working, user
 | `base_path` | `/` | URL path at which the reverse proxy serves the API when `expose_api` is enabled. |
 | `head_node` | `true` | Whether this should be a head or a worker node. |
 | `admin_group` | `""` | Optional group granted access to the `mship_deploy` command, which runs `mship deploy` as the Modelship user without a password. |
-| `auth_token` | `""` | Optional Ray cluster authentication token. Treat it as a secret and use consistent settings for the head and workers. |
+| `auth_token` | `<random 64-char password>` | Should be set with a CO-secret; the random password is a fallback. Optional Ray cluster authentication token. Treat it as a secret and use consistent settings for the head and workers. |
 | `ray_address` | `""` | Address for workers to connect to. |
 | `config_path` | `""` | Path to a modelship model config yaml to be used at setup. <Currently not used>. |
 | `src_token` | `""` | SURF ResearchCloud API token for the Ray provider autoscaler. Treat it as a secret. |
