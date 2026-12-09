@@ -11,16 +11,3 @@ platforms:
       credentials:
         username: ${DOCKER_USER-""}
         password: ${DOCKER_PW-""}
-scenario:
-  test_sequence:
-    - dependency
-    - cleanup
-    - destroy
-    - syntax
-    - create
-    - prepare
-    - converge not necessary since we include the role in the verify step
-    # - idempotence # randomized secure key in the asreview_server role not idempotent
-    - verify
-    - cleanup
-    - destroy
