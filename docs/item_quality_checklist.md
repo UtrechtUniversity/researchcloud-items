@@ -92,7 +92,6 @@ The roles in the [uusrc.general collection](./index.md#installing-as-a-collectio
 - Use [fact_regular_users](roles/fact_regular_users.md) to gather a list of all users on the system.
 - Use [fact_workspace_info](roles/fact_workspace_info.md) to gather general facts about the workspace, including whether it is a desktop workspace and which [SRAM CO roles](https://utrechtuniversity.github.io/vre-docs/docs/glossary.html#collaboration) are defined.
 - Use [nginx_reverse_proxy](roles/nginx_reverse_proxy.md) to easily define reverse proxies and other Nginx locations on top of the SURF Nginx component.
-- Use [pipx_install_systemwide](roles/pipx_install_systemwide.md) to avoid installing Python applications using the system Python interpeter (e.g. `/usr/bin/python3`), which might break `pip` dependencies on which the system depends.
 
 ### Test-driven development
 
@@ -108,6 +107,12 @@ Try to incorporate as much of TDD into developing playbooks and roles: first det
 CI pipelines for Ansible Lint and Molecule are essential to guarding against the introduction of bugs and maintaining code quality.
 
 You can also use Molecule to [test and experiment locally](#testing-changes-locally).
+
+### Be mindful of deployment times
+
+When workspaces are created, each component is executed anew. Catalog items with many components, or components that perform a lot of work, can take a long time to create. Try to mimimize this (within reason) by looking for fast options: not a slow ansible service lookup, but a fast command, for example.
+
+We can assume `uv` is present on the workspace for fast python installs.
 
 ### Testing changes locally
 
