@@ -25,7 +25,7 @@ The role:
 
 - `WILLMA_API_KEY`: AI hub API key; the default `mock-key` disables the AI hub
 - `goose_use_willma`: explicitly enable or disable the AI hub provider
-- `goose_vllm_model`: model name used by the vLLM provider
+- `vllm_model`: model name used by the vLLM provider
 - `goose_vllm_base_url`: OpenAI-compatible vLLM endpoint
 
 ## See also

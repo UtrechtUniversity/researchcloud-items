@@ -8,7 +8,7 @@ providers:
 {% else %}
   vLLM:
     enabled: true
-    model: {{ goose_vllm_model }}
+    model: {{ vllm_model }}
     configured: true
 {% endif %}
 GOOSE_MODE: auto

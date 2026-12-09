@@ -33,17 +33,6 @@
     - not vllm_enabled | bool
     - vllm_service_file.stat.exists
 
-- name: Install vLLM system dependencies
-  become: true
-  ansible.builtin.package:
-    name:
-      - python3
-      - python3-venv
-    state: present
-  when:
-    - vllm_enabled | bool
-    - ansible_os_family == "Debian"
-
 - name: Create vLLM group
   become: true
   ansible.builtin.group:
@@ -62,19 +51,37 @@
     shell: /usr/sbin/nologin
   when: vllm_enabled | bool
 
-- name: Create vLLM virtual environment
+- name: Prepare vLLM virtual environment directory
   become: true
-  ansible.builtin.command:
-    cmd: "{{ vllm_python }} -m venv {{ vllm_venv }}"
-    creates: "{{ vllm_venv }}/bin/python"
+  ansible.builtin.file:
+    path: "{{ vllm_venv }}"
+    state: directory
+    owner: "{{ vllm_user }}"
+    group: "{{ vllm_group }}"
+    mode: "0755"
+  when: vllm_enabled | bool
+
+- name: Create vLLM virtual environment with uv
+  ansible.builtin.include_role:
+    name: uv
+  vars:
+    uv_become: true
+    uv_become_user: "{{ vllm_user }}"
+    uv_venvs:
+      - path: "{{ vllm_venv }}"
+        python: "{{ vllm_python }}"
+        python_preference: system
   when: vllm_enabled | bool
 
 - name: Install vLLM package
   become: true
+  become_user: "{{ vllm_user }}"
   ansible.builtin.pip:
     name: "{{ vllm_package }}"
-    executable: "{{ vllm_venv }}/bin/pip"
+    executable: uv_pip
     state: present
+  environment:
+    VIRTUAL_ENV: "{{ vllm_venv }}"
   when: vllm_enabled | bool
   notify: Restart vLLM
 
