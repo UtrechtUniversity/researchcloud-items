@@ -29,3 +29,16 @@ provisioner:
     ANSIBLE_ROLES_PATH: ${ANSIBLE_ROLES_PATH:-'../../roles'}
     REQUIREMENTS_FILE: ${REQUIREMENTS_FILE:-"../../requirements.txt"}
     WORKSPACE_ANSIBLE_VENV: ${WORKSPACE_ANSIBLE_VENV-"/etc/src/venv/ansible_env"}
+scenario:
+  test_sequence:
+    - dependency
+    - cleanup
+    - destroy
+    - syntax
+    - create
+    - prepare
+    - converge not necessary since we include the role in the verify step
+    # - idempotence # idempotence no priority for playbooks
+    - verify
+    - cleanup
+    - destroy

@@ -19,15 +19,3 @@ platforms:
     networks:
       - name: matlab_test_network
     <<: *image_settings
-scenario:
-  test_sequence:
-    - dependency
-    - cleanup
-    - destroy
-    - syntax
-    - create
-    - prepare
-    - converge
-    - idempotence
-    - cleanup
-    - destroy
