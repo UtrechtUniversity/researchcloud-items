@@ -14,7 +14,7 @@
         modelship_admin_group: "{{ _admin_group }}"
         modelship_head_node_address: "{{ ray_address | default('') }}"
         modelship_ray_auth_token: "{{ auth_token | default('') }}"
-        modelship_src_token: "{{ src_token | default('') }}"
+        modelship_src_token: "{{ src_token | default(lookup('ansible.builtin.password', '/dev/null', chars=['ascii_lowercase', 'digits'], length=64), true) }}"
         modelship_config_path: "{{ config_path | default('') }}"
         modelship_auth_header: REMOTE_USER
         modelship_oauth: false
