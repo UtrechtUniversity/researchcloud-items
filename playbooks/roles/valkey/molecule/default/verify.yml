@@ -1,0 +1,67 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Verify Valkey is active
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['valkey-server.service'].state == "running"
+
+    - name: Check Valkey password authentication
+      ansible.builtin.command:
+        cmd: valkey-cli -h 127.0.0.1 ping
+      environment:
+        REDISCLI_AUTH: molecule-test-password
+      register: valkey_ping
+      changed_when: false
+
+    - name: Verify Valkey response
+      ansible.builtin.assert:
+        that:
+          - valkey_ping.stdout == "PONG"
+
+    - name: Write a value to Valkey
+      ansible.builtin.command:
+        cmd: valkey-cli -h 127.0.0.1 SET molecule:persistence survives-restart
+      environment:
+        REDISCLI_AUTH: molecule-test-password
+      changed_when: false
+
+    - name: Restart Valkey
+      ansible.builtin.systemd_service:
+        name: valkey-server
+        state: restarted
+
+    - name: Read the persisted value
+      ansible.builtin.command:
+        cmd: valkey-cli -h 127.0.0.1 GET molecule:persistence
+      environment:
+        REDISCLI_AUTH: molecule-test-password
+      register: valkey_persisted_value
+      changed_when: false
+
+    - name: Verify value survived Valkey restart
+      ansible.builtin.assert:
+        that:
+          - valkey_persisted_value.stdout == "survives-restart"
+
+    - name: Read Valkey AOF configuration
+      ansible.builtin.command:
+        cmd: valkey-cli --raw -h 127.0.0.1 CONFIG GET {{ item }}
+      environment:
+        REDISCLI_AUTH: molecule-test-password
+      register: valkey_persistence_config
+      changed_when: false
+      loop:
+        - appendonly
+        - appendfsync
+
+    - name: Verify Valkey AOF configuration
+      ansible.builtin.assert:
+        that:
+          - valkey_persistence_config.results[0].stdout_lines == ["appendonly", "yes"]
+          - valkey_persistence_config.results[1].stdout_lines == ["appendfsync", "everysec"]

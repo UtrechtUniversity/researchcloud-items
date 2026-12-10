@@ -1,0 +1,5 @@
+---
+- name: Restart Valkey
+  ansible.builtin.systemd_service:
+    name: valkey-server
+    state: restarted
