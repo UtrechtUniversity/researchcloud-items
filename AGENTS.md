@@ -26,7 +26,7 @@ Documentation for the roles and playbooks in this repisitory is contained in the
 
 Read the [ResearchCloud Development Primer](docs/development.md) for general knowledge.
 
-By default, target Ubuntu only. However, write tasks in a way that makes it easy to add support for other OS's in the future.
+By default, target Ubuntu only. However, write tasks in a way that makes it easy to add support for other OS's in the future -- e.g. add `when` clause targeting Ubuntu os family to Ubuntu-specific tasks.
 
 Be aware that components on ResearchCloud are run ansible-in-ansible: Ansible on an SRC controller `ssh`s into the workspace and executes the SRC-External component, which itself runs *our* playbooks using ansible on the workspace. The molecule config in `extensions/molecule/ext/molecule-src` mimics this for playbook tests (not for roles).
 
@@ -63,6 +63,6 @@ Test/development flow:
 
 1. first run the linter
 2. use `molecule create` to create a container
-3. DON'T use `molecule converge`; the ansible-in-ansible nature of components makes this too slow. Instead: 1) copy the repo to the container with `docker` or `podman cp` 2) use `ansible-playbook` with `docker` or `podman exec`, in the venv on the container `/src/venv/ansible-venv`.
+3. DON'T use `molecule converge`; the ansible-in-ansible nature of components makes this too slow. Instead: 1) copy the repo to the container with `docker` or `podman cp` 2) use `ansible-playbook` with `docker` or `podman exec`, in the venv on the container `/etc/src/venv/src-venv/`.
     - only when satisfied, use `molecule` to test.
 4. Run `molecule destroy` when all done, or when a fresh container is strictly necessary.
