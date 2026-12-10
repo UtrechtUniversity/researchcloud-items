@@ -28,6 +28,8 @@ Read the [ResearchCloud Development Primer](docs/development.md) for general kno
 
 By default, target Ubuntu only. However, write tasks in a way that makes it easy to add support for other OS's in the future.
 
+Be aware that components on ResearchCloud are run ansible-in-ansible: Ansible on an SRC controller `ssh`s into the workspace and executes the SRC-External component, which itself runs *our* playbooks using ansible on the workspace. The molecule config in `extensions/molecule/ext/molecule-src` mimics this for playbook tests (not for roles).
+
 ### Testing and development flow
 
 - Locally, use `.venv` if it exists; otherwise ask the user for venv. On GitHub, create a venv yourself. Use the requirements file in `molecule/ext/molecule-src/requirements.txt` to install dependencies.
@@ -47,6 +49,6 @@ By default, target Ubuntu only. However, write tasks in a way that makes it easy
 - **For developing playbooks**:
     - first run the linter
     - use `molecule create` to create a container
-    - don't use `molecule converge`; the ansible-in-ansible nature of components makes this too slow. Instead: 1) copy the repo to the container with `docker` or `podman cp` 2) use `anisble-playbook` with `docker` or `podman exec`, in the venv on the container `/src/venv/ansible-venv`.
+    - don't use `molecule converge`; the ansible-in-ansible nature of components makes this too slow. Instead: 1) copy the repo to the container with `docker` or `podman cp` 2) use `anisble-playbook` with `docker` or `podman exec`, in the venv on the container `/etc/src/venv/src-venv`.
     - only when satisfied, use `molecule` to test
     - run `molecule destroy` when done, or when a fresh container is necessary.
