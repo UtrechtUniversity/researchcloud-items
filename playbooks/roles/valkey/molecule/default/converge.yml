@@ -1,0 +1,10 @@
+---
+- name: Converge
+  hosts: all
+  gather_facts: false
+  roles:
+    - role: valkey
+      vars:
+        valkey_bind: "127.0.0.1"
+        valkey_password: molecule-test-password
+        valkey_disable_memory_deny_write_execute: true

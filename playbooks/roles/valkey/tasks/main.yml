@@ -1,0 +1,73 @@
+---
+- name: Install Valkey server
+  ansible.builtin.package:
+    name: valkey-server
+    state: present
+
+- name: Enable Valkey append-only persistence
+  ansible.builtin.lineinfile:
+    path: /etc/valkey/valkey.conf
+    regexp: '^\s*#?\s*appendonly\s+.*$'
+    line: "appendonly yes"
+  notify: Restart Valkey
+
+- name: Configure Valkey append-only fsync policy
+  ansible.builtin.lineinfile:
+    path: /etc/valkey/valkey.conf
+    regexp: '^\s*#?\s*appendfsync\s+.*$'
+    line: "appendfsync everysec"
+  notify: Restart Valkey
+
+- name: Create Valkey systemd override directory
+  when: valkey_disable_memory_deny_write_execute | bool
+  ansible.builtin.file:
+    path: /etc/systemd/system/valkey-server.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Override Valkey memory execution restriction
+  when: valkey_disable_memory_deny_write_execute | bool
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/valkey-server.service.d/override.conf
+    content: |
+      [Service]
+      MemoryDenyWriteExecute=no
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Valkey
+
+- name: Remove Valkey systemd override
+  when: not valkey_disable_memory_deny_write_execute | bool
+  ansible.builtin.file:
+    path: /etc/systemd/system/valkey-server.service.d/override.conf
+    state: absent
+  notify: Restart Valkey
+
+- name: Configure Valkey bind addresses
+  ansible.builtin.lineinfile:
+    path: /etc/valkey/valkey.conf
+    regexp: '^bind\s+.*$'
+    line: "bind {{ valkey_bind }}"
+  notify: Restart Valkey
+
+- name: Configure Valkey password
+  ansible.builtin.lineinfile:
+    path: /etc/valkey/valkey.conf
+    regexp: '^\s*#?\s*requirepass\s+.*$'
+    line: "requirepass {{ valkey_password }}"
+    state: "{{ (valkey_password | length > 0) | ternary('present', 'absent') }}"
+  no_log: true
+  notify: Restart Valkey
+
+- name: Apply Valkey configuration changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start Valkey
+  ansible.builtin.systemd_service:
+    name: valkey-server
+    enabled: true
+    state: started
+    daemon_reload: true

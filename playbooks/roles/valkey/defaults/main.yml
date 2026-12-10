@@ -1,0 +1,4 @@
+---
+valkey_password: ""
+valkey_bind: "127.0.0.1"
+valkey_disable_memory_deny_write_execute: false
