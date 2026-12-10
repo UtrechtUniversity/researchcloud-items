@@ -1,6 +1,8 @@
 ---
 vllm_enabled: true
 vllm_service_name: vllm
+vllm_install_nvidia_driver: true
+vllm_nvidia_driver_package: nvidia-driver-595-server
 vllm_image: vllm/vllm-openai:latest
 vllm_docker_command: /usr/bin/docker
 vllm_container_name: vllm
