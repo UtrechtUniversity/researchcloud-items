@@ -5,6 +5,6 @@
   tasks:
     - name: Test API up
       ansible.builtin.uri:
-        url: "http://localhost:8080"
+        url: "http://localhost:8000"
         method: GET
         status_code: 200
