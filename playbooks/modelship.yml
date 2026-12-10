@@ -8,6 +8,12 @@
     _env_path: /home/{{ _username }}/modelship.env
     _admin_group: "{{ admin_group | default('') }}"
 
+  pre_tasks:
+    - name: Set Modelship Ray authentication token
+      ansible.builtin.set_fact:
+        _modelship_auth_token: "{{ auth_token | default(lookup('ansible.builtin.password', '/dev/null', chars=['ascii_lowercase', 'digits'], length=64), true) }}"
+      no_log: true
+
   roles:
     - role: modelship
       vars:
@@ -15,7 +21,7 @@
         modelship_user: "{{ _username }}"
         modelship_admin_group: "{{ _admin_group }}"
         modelship_head_node_address: "{{ ray_address | default('') }}"
-        modelship_ray_auth_token: "{{ auth_token | default(lookup('ansible.builtin.password', '/dev/null', chars=['ascii_lowercase', 'digits'], length=64), true) }}"
+        modelship_ray_auth_token: "{{ _modelship_auth_token }}"
         modelship_src_token: "{{ src_token | default('') }}"
         modelship_config_path: "{{ config_path | default('') }}"
         modelship_auth_header: REMOTE_USER
