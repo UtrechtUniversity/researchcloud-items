@@ -5,21 +5,28 @@
   changed_when: false
   failed_when: false
   when:
-    - vllm_enabled | bool
     - fact_workspace_has_gpu
 
-- name: Install NVIDIA 595 server driver
+- name: Install the configured NVIDIA server driver
   become: true
   ansible.builtin.apt:
     name: "{{ vllm_nvidia_driver_package }}"
     state: present
     update_cache: true
   when:
-    - vllm_enabled | bool
     - fact_workspace_has_gpu
-    - vllm_install_nvidia_driver | bool
     - vllm_nvidia_smi.rc != 0
     - ansible_os_family == "Debian"
+
+- name: Reboot to activate the NVIDIA driver
+  become: true
+  ansible.builtin.reboot:
+    msg: Rebooting to activate the NVIDIA driver for vLLM
+    connect_timeout: 5
+    reboot_timeout: 600
+  when:
+    - fact_workspace_has_gpu
+    - vllm_nvidia_smi.rc != 0
 
 - name: Verify that the NVIDIA driver is available
   ansible.builtin.command: nvidia-smi
@@ -27,7 +34,6 @@
   changed_when: false
   failed_when: false
   when:
-    - vllm_enabled | bool
     - fact_workspace_has_gpu
 
 - name: Require an active NVIDIA driver for GPU vLLM
@@ -35,10 +41,9 @@
     that:
       - vllm_nvidia_smi_after_install.rc == 0
     fail_msg: >-
-      An active NVIDIA driver is required for GPU vLLM. The driver package may
-      have been installed, but the workspace probably needs a reboot.
+      An active NVIDIA driver is required for GPU vLLM, but nvidia-smi still
+      fails after the driver installation and reboot.
   when:
-    - vllm_enabled | bool
     - fact_workspace_has_gpu
 
 - name: Set effective GPU vLLM configuration
@@ -49,7 +54,6 @@
     vllm_effective_docker_extra_args: "{{ vllm_gpu_docker_extra_args }}"
     vllm_effective_extra_args: "{{ vllm_gpu_extra_args }}"
     vllm_effective_environment: "{{ vllm_gpu_environment }}"
-  when: vllm_enabled | bool
 
 - name: Set effective CPU vLLM configuration
   ansible.builtin.set_fact:
@@ -60,7 +64,6 @@
     vllm_effective_extra_args: "{{ vllm_extra_args }}"
     vllm_effective_environment: "{{ vllm_environment }}"
   when:
-    - vllm_enabled | bool
     - not fact_workspace_has_gpu
 
 - name: Validate vLLM configuration
@@ -68,42 +71,13 @@
     that:
       - vllm_effective_model | length > 0
       - vllm_effective_image | length > 0
-    fail_msg: "The effective vLLM model and image must be set when vllm_enabled is true."
-  when: vllm_enabled | bool
-
-- name: Check for an existing vLLM systemd service
-  become: true
-  ansible.builtin.stat:
-    path: /etc/systemd/system/{{ vllm_service_name }}.service
-  register: vllm_service_file
-  when: not vllm_enabled | bool
-
-- name: Stop disabled vLLM service
-  become: true
-  ansible.builtin.systemd:
-    name: "{{ vllm_service_name }}"
-    state: stopped
-    enabled: false
-    daemon_reload: true
-  when:
-    - not vllm_enabled | bool
-    - vllm_service_file.stat.exists
-
-- name: Remove disabled vLLM systemd service
-  become: true
-  ansible.builtin.file:
-    path: /etc/systemd/system/{{ vllm_service_name }}.service
-    state: absent
-  when:
-    - not vllm_enabled | bool
-    - vllm_service_file.stat.exists
+    fail_msg: "The effective vLLM model and image must be set."
 
 - name: Pull vLLM image
   become: true
   community.docker.docker_image:
     name: "{{ vllm_effective_image }}"
     source: pull
-  when: vllm_enabled | bool
   notify: Restart vLLM
 
 - name: Install vLLM systemd service
@@ -114,7 +88,6 @@
     owner: root
     group: root
     mode: "0644"
-  when: vllm_enabled | bool
   notify: Restart vLLM
 
 - name: Enable and start vLLM
@@ -124,4 +97,3 @@
     state: started
     enabled: true
     daemon_reload: true
-  when: vllm_enabled | bool

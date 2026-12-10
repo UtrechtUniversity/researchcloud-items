@@ -23,8 +23,6 @@ This role runs [vLLM](https://docs.vllm.ai/) from the official Docker image as a
 * `vllm_extra_args`: additional arguments passed to `vllm serve`
 * `vllm_docker_extra_args`: additional arguments passed to `docker run`
 * `vllm_environment`: environment variables passed to the container
-* `vllm_enabled`: install and run the service, default `true`
-* `vllm_install_nvidia_driver`: install the NVIDIA driver when needed, default `true`
 * `vllm_nvidia_driver_package`: NVIDIA driver package, default `nvidia-driver-595-server`
 
 The role is independent of Goose and JupyterHub and can be included directly in another playbook.
