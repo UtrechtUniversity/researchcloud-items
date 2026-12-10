@@ -16,7 +16,7 @@ The playbook installs vLLM independently of JupyterHub and Goose. Goose can be c
 
 ## Variables
 
-See the [vLLM role documentation](../roles/vllm.md) for available variables, including `vllm_model`, `vllm_host`, and `vllm_port`.
+See the [vLLM role documentation](../roles/vllm.md) for available variables, including `vllm_model`, `vllm_host`, `vllm_port`, and `vllm_enabled`.
 
 ## See also
 
