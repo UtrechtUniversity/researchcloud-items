@@ -3,8 +3,14 @@
   hosts: all
   gather_facts: false
   tasks:
+    - name: Test dashboard up
+      ansible.builtin.uri:
+        url: http://0.0.0.0:8265/
+      retries: 10
+      delay: 1
+
     - name: Test API up
       ansible.builtin.uri:
         url: "http://localhost:8000"
-        method: GET
-        status_code: 200
+      retries: 10
+      delay: 1
