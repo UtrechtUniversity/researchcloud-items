@@ -33,22 +33,36 @@ Be aware that components on ResearchCloud are run ansible-in-ansible: Ansible on
 ### Testing and development flow
 
 - Locally, use `.venv` if it exists; otherwise ask the user for venv. On GitHub, create a venv yourself. Use the requirements file in `molecule/ext/molecule-src/requirements.txt` to install dependencies.
-- Read [TESTING.md](./TESTING.md) for general understanding of testing.
-- Playbook tests are located in the root `extensions/molecule/` directory. See "Playbook tests" in `TESTING.md`.
-- Role tests are located in the `molecule/` directory inside each role's directory. See "Role tests" in `TESTING.md`.
-- When creating a new role, also create a default molecule scenario for it.
-- When creating a new playbook, also create a molecule scenario for it.
-- When developing on existing playbooks or roles, use their molecule scenarios.
-- Only run tests as part of your development flow if explicitly requested, as molecule tests are expensive. Ask if necessary and if in an interactive chat session.
-- **For roles**:
-    - first run the linter
-    - use `molecule converge` first to deploy playbook or role and ensure it works
-    - if not, diagnose (use `docker exec` or `podman exec` to get debug info from the container), make changes and `converge` again, without destroying the container.
-    - after `converge` succeeds, try `molecule verify`; iterate until succeeds.
-    - run `molecule destroy` when all done, or when a fresh container is strictly necessary.
-- **For playbooks**:
-    - first run the linter
-    - use `molecule create` to create a container
-    - don't use `molecule converge`; the ansible-in-ansible nature of components makes this too slow. Instead: 1) copy the repo to the container with `docker` or `podman cp` 2) use `anisble-playbook` with `docker` or `podman exec`, in the venv on the container `/src/venv/ansible-venv`.
-    - only when satisfied, use `molecule` to test
-    - run `molecule destroy` when all done, or when a fresh container is strictly necessary.
+- Read [TESTING.md](./TESTING.md) for general understanding of testing. However, settings below for 'Roles' and 'Playbooks' override instructions from that document.
+
+#### Roles
+
+OVERRIDES INSTRUCTIONS FROM TESTING.MD WHEN THERE IS A CONFLICT
+
+Role tests are located in the `molecule/` directory inside each role's directory. See "Role tests" in `TESTING.md`.
+When creating a new role, also create a default molecule scenario for it.
+
+Test/development flow:
+
+1. first run the linter
+2. use `molecule converge` first to deploy playbook or role and ensure it works
+3. if not, diagnose (use `docker exec` or `podman exec` to get debug info from the container), make changes and `converge` again, without destroying the container.
+4. after `converge` succeeds, try `molecule verify`; iterate until succeeds.
+5. run `molecule destroy` when all done, or when a fresh container is strictly necessary.
+
+
+#### Playbooks
+
+OVERRIDES INSTRUCTIONS FROM TESTING.MD WHEN THERE IS A CONFLICT
+
+Playbook tests are located in the root `extensions/molecule/` directory. See "Playbook tests" in `TESTING.md`.
+When creating a new playbook, also create a molecule scenario for it.
+When developing on existing playbooks or roles, use their molecule scenarios.
+
+Test/development flow:
+
+1. first run the linter
+2. use `molecule create` to create a container
+3. DON'T use `molecule converge`; the ansible-in-ansible nature of components makes this too slow. Instead: 1) copy the repo to the container with `docker` or `podman cp` 2) use `ansible-playbook` with `docker` or `podman exec`, in the venv on the container `/src/venv/ansible-venv`.
+    - only when satisfied, use `molecule` to test.
+4. Run `molecule destroy` when all done, or when a fresh container is strictly necessary.
