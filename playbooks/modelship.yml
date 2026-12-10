@@ -3,14 +3,16 @@
   hosts: all
   gather_facts: false
   vars:
-    username: modelship
-    mship_real_bin: /home/modelship/.local/bin/mship   # uv tool bin dir for that user
+    _username: modelship
+    _mship_real_bin: /home/modelship/.local/bin/mship   # uv tool bin dir for that user
+    _env_path: /home/{{ _username }}/modelship.env
     _admin_group: "{{ admin_group | default('') }}"
+
   roles:
     - role: modelship
       vars:
         modelship_head_node: "{{ head_node | default(true, true) }}"
-        modelship_user: "{{ username }}"
+        modelship_user: "{{ _username }}"
         modelship_admin_group: "{{ _admin_group }}"
         modelship_head_node_address: "{{ ray_address | default('') }}"
         modelship_ray_auth_token: "{{ auth_token | default('') }}"
@@ -34,7 +36,19 @@
     - name: Allow configured group to use modelship command
       when: (_admin_group | length) > 0
       block:
-        - name: Alias mship command
+        - name: Create mship shim (modelship_user)
+          ansible.builtin.copy:
+            dest: /home/{{ _username }}/mship.sh
+            owner: "{{ _username }}"
+            group: "{{ _username }}"
+            mode: "750"
+            content: |
+              #!/bin/bash
+              # Managed by Ansible. Shim for running `mship` in the modelship environment.
+              source {{ _env_path }}
+              {{ _mship_real_bin }} "$@"
+
+        - name: Create mship_deploy shim (all users)
           ansible.builtin.copy:
             dest: /usr/local/bin/mship_deploy
             owner: root
@@ -42,15 +56,15 @@
             mode: "755"
             content: |
               #!/bin/sh
-              # Managed by Ansible. Runs mship as {{ username }} via sudo.
-              exec sudo -H -u {{ username }} {{ mship_real_bin }} deploy "$@"
+              # Managed by Ansible. Runs mship as {{ _username }} via sudo.
+              exec sudo -H -u {{ _username }} /home/{{ _username }}/mship.sh deploy "$@"
 
         - name: Set sudoers rules
           community.general.sudoers:
             name: "{{ _admin_group }}-mship"
             state: present
             group: "{{ _admin_group }}"
-            runas: "{{ username }}"
+            runas: "{{ _username }}"
             nopassword: true
             commands:
-              - "{{ mship_real_bin }} deploy"
+              - "{{ _mship_real_bin }} deploy"
