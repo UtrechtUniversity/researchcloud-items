@@ -23,6 +23,8 @@ The Modelship API listens on port 8080. By default, the playbook does not add a 
 
 The playbook configures the Ray autoscaler on the head. To let it create worker workspaces, provide a ResearchCloud API token and the required provider settings. If you configure a Ray authentication token, use consistent settings for the head and workers. Store all tokens in a ResearchCloud secret or another secure secret store; do not commit secret values to source control. See the [Ray role documentation](../roles/ray.md#autoscaling) for additional information about the underlying Ray autoscaler.
 
+On the head node, the Modelship role installs Valkey and uses it for Modelship's shared state via loopback. Worker nodes use the head address configured through `ray_address` to connect to Valkey on port 6379; provide the head's private IP or a hostname reachable by workers. They authenticate using `modelship_redis_password` (which defaults to the Ray authentication token). Restrict network access to trusted cluster nodes. To use an external Redis-compatible service, set `modelship_config_storage` to its `redis://` URI and set `modelship_valkey_enabled` to `false`.
+
 At the moment no models are deployed by default. After the head is working, users need to run `mship deploy`. The playbook optionally (if `admin_group` is set) installs an `mship_deploy` shim, which runs `mship deploy` as the Modelship user. Users in `admin_group` will have access to do this.
 
 ## Variables
@@ -34,10 +36,12 @@ At the moment no models are deployed by default. After the head is working, user
 | `head_node` | `true` | Whether this should be a head or a worker node. |
 | `admin_group` | `""` | Optional group granted access to the `mship_deploy` command, which runs `mship deploy` as the Modelship user without a password. |
 | `auth_token` | `<random 64-char password>` | Should be set with a CO-secret; the random password is a fallback. Optional Ray cluster authentication token. Treat it as a secret and use consistent settings for the head and workers. |
-| `ray_address` | `""` | Address for workers to connect to. |
+| `ray_address` | `""` | Head address for workers to connect to. Set this to the head's private IP or a hostname reachable by workers; it is used for Ray and for the workers' default Valkey URI. |
 | `config_path` | `""` | Path to a modelship model config yaml to be used at setup. <Currently not used>. |
 | `src_token` | `""` | SURF ResearchCloud API token for the Ray provider autoscaler. Treat it as a secret. |
 | `do_setup` | `true` | Run the Modelship installation and bootstrap steps. |
+| `valkey_enabled` | `true` | Whether to store Modelship state in Valkey (redis). |
+| `valkey_disable_memory_deny_write_execute` | `false` | Disable Valkey's systemd memory execution restriction. Use only in container environments where the restriction prevents Valkey from starting. |
 | `version` | `""` | Optional version of `mship` to install. Empty installs the latest available version. |
 | `python_version` | `""` | Optional Python version used to install `mship`. |
 | `modelship_max_workers` | `"6"` | Maximum number of worker nodes in the provider-managed Ray cluster. |

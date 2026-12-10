@@ -8,6 +8,7 @@
       vars:
         modelship_service_name: head_modelship
         modelship_ray_auth_token: foobar
+        modelship_valkey_disable_memory_deny_write_execute: true
         ray_tmp_dir: /tmp/head
         modelship_autocaler_env_file: /home/modelship/head_modelship.env
     - role: modelship

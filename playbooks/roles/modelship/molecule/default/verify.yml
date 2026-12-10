@@ -31,6 +31,38 @@
       retries: 10
       delay: 1
 
+    - name: Connect to Valkey over the head private network
+      ansible.builtin.command:
+        cmd: valkey-cli -h test-modelship ping
+      environment:
+        REDISCLI_AUTH: foobar
+      register: modelship_valkey_ping
+      changed_when: false
+
+    - name: Verify Valkey accepts connections over the head private network
+      ansible.builtin.assert:
+        that:
+          - modelship_valkey_ping.stdout == "PONG"
+
+    - name: Read Valkey bind addresses
+      ansible.builtin.command:
+        cmd: valkey-cli --raw -h 127.0.0.1 CONFIG GET bind
+      environment:
+        REDISCLI_AUTH: foobar
+      register: modelship_valkey_bind_config
+      changed_when: false
+
+    - name: Find Ray private IP
+      ansible.builtin.command:
+        cmd: /usr/local/bin/find_private_ip.sh
+      register: modelship_ray_private_ip
+      changed_when: false
+
+    - name: Verify Valkey listens on the Ray private IP
+      ansible.builtin.assert:
+        that:
+          - modelship_ray_private_ip.stdout | trim in modelship_valkey_bind_config.stdout_lines[1].split()
+
     - name: Test auth (should fail)
       become_user: modelship
       become: true

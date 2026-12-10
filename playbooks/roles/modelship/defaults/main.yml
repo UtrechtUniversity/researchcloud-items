@@ -8,8 +8,11 @@ modelship_src_token: ""
 modelship_config_path: ""
 modelship_auth_header: REMOTE_USER
 modelship_oauth: false
-modelship_config_storage: "memory://"
-modelship_redis_password: ""
+modelship_config_storage: "redis://{{ modelship_head_node | ternary('127.0.0.1', modelship_head_node_address) }}:6379/0"
+modelship_redis_password: "{{ modelship_ray_auth_token }}"
+modelship_valkey_enabled: true
+modelship_valkey_bind: ""
+modelship_valkey_disable_memory_deny_write_execute: false
 modelship_env: {}
 modelship_head_node: true
 modelship_do_setup: true

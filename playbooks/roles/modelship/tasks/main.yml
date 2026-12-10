@@ -1,4 +1,35 @@
 ---
+- name: Install Ray private IP detection helper
+  when:
+    - modelship_head_node
+    - modelship_valkey_enabled
+  ansible.builtin.copy:
+    src: "{{ role_path }}/../ray/files/find_private_ip.sh"
+    dest: /usr/local/bin/find_private_ip.sh
+    owner: root
+    group: root
+    mode: "0655"
+
+- name: Find private IP for Valkey
+  when:
+    - modelship_head_node
+    - modelship_valkey_enabled
+  ansible.builtin.command:
+    cmd: /usr/local/bin/find_private_ip.sh
+  register: modelship_private_ip_result
+  changed_when: false
+
+- name: Install Valkey for Modelship state
+  when:
+    - modelship_head_node
+    - modelship_valkey_enabled
+  ansible.builtin.include_role:
+    name: valkey
+  vars:
+    valkey_bind: "127.0.0.1 {{ modelship_valkey_bind | default(modelship_private_ip_result.stdout | trim, true) }}"
+    valkey_password: "{{ modelship_redis_password }}"
+    valkey_disable_memory_deny_write_execute: "{{ modelship_valkey_disable_memory_deny_write_execute }}"
+
 - name: Include role Ray and install mship
   ansible.builtin.include_role:
     name: ray
