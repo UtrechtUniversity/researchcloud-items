@@ -43,12 +43,12 @@ Be aware that components on ResearchCloud are run ansible-in-ansible: Ansible on
 - **For roles**:
     - first run the linter
     - use `molecule converge` first to deploy playbook or role and ensure it works
-    - if not, diagnose (use `docker exec` or `podman exec` to get debug info from the container), make changes and `converge` again, without re-creating the container.
+    - if not, diagnose (use `docker exec` or `podman exec` to get debug info from the container), make changes and `converge` again, without destroying the container.
     - after `converge` succeeds, try `molecule verify`; iterate until succeeds.
-    - run `molecule destroy` when done, or when a fresh container is necessary.
-- **For developing playbooks**:
+    - run `molecule destroy` when all done, or when a fresh container is strictly necessary.
+- **For playbooks**:
     - first run the linter
     - use `molecule create` to create a container
-    - don't use `molecule converge`; the ansible-in-ansible nature of components makes this too slow. Instead: 1) copy the repo to the container with `docker` or `podman cp` 2) use `anisble-playbook` with `docker` or `podman exec`, in the venv on the container `/etc/src/venv/src-venv`.
+    - don't use `molecule converge`; the ansible-in-ansible nature of components makes this too slow. Instead: 1) copy the repo to the container with `docker` or `podman cp` 2) use `anisble-playbook` with `docker` or `podman exec`, in the venv on the container `/src/venv/ansible-venv`.
     - only when satisfied, use `molecule` to test
-    - run `molecule destroy` when done, or when a fresh container is necessary.
+    - run `molecule destroy` when all done, or when a fresh container is strictly necessary.
