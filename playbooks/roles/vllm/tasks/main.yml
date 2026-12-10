@@ -16,7 +16,7 @@
     vllm_effective_host: "{{ vllm_host }}"
     vllm_effective_docker_extra_args: "{{ vllm_docker_extra_args }}"
     vllm_effective_extra_args: "{{ vllm_extra_args }}"
-    vllm_effective_environment: "{{ vllm_environment }}"
+    vllm_effective_environment: "{{ vllm_environment | combine({'VLLM_TARGET_DEVICE': 'cpu'}) }}"
   when:
     - vllm_enabled | bool
     - not fact_workspace_has_gpu

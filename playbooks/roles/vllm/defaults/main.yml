@@ -1,7 +1,7 @@
 ---
 vllm_enabled: true
 vllm_service_name: vllm
-vllm_image: vllm/vllm-openai:latest
+vllm_image: vllm/vllm-openai-cpu:latest-x86_64
 vllm_docker_command: /usr/bin/docker
 vllm_container_name: vllm
 vllm_container_port: 8000
