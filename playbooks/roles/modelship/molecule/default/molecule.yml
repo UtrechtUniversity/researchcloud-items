@@ -15,6 +15,7 @@ platforms:
     image: ghcr.io/utrechtuniversity/src-test-workspace:ubuntu_noble
     command: /sbin/init
     published_ports:
+      - 6379:6379
       - 6380:6380
       - 8265:8265
     pre_build_image: true

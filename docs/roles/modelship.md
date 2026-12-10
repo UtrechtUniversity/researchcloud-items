@@ -16,7 +16,7 @@ The role installs `mship` for the configured user (`modelship` by default), boot
 
 The Modelship API service and autoscaler logs are written under `/var/log/modelship`. The role derives the Modelship variant from the node type and GPU availability: head nodes use the `thin` variant, while workers use `cuda` when a GPU is detected and `cpu` otherwise.
 
-The environment passed to Modelship includes the configured trusted-identity header (`REMOTE_USER` for SRAM), Ray authentication settings, and state-store settings. Use `modelship_env` to add or override environment values. Keep `modelship_ray_auth_token`, `modelship_src_token`, and `modelship_redis_password` secret.
+The environment passed to Modelship includes the configured trusted-identity header (`REMOTE_USER` for SRAM), Ray authentication settings, and state-store settings. On the head node, the role installs Valkey and uses it as the state store via loopback; workers connect to the head's private address. Valkey AOF persistence is enabled with `appendfsync everysec`, but the data remains on the workspace disk under `/var/lib/valkey`. It survives service or workspace restarts only if that disk is retained. The role reuses `modelship_ray_auth_token` as the Valkey password by default. Use `modelship_env` to add or override environment values. Keep `modelship_ray_auth_token`, `modelship_src_token`, and `modelship_redis_password` secret.
 
 ### Example usage
 
@@ -44,13 +44,16 @@ For a worker, set `modelship_head_node: false`, configure `modelship_head_node_a
 | `modelship_config_path` | `""` | Reserved input; currently not consumed by the role. |
 | `modelship_auth_header` | `REMOTE_USER` | Trusted identity header passed to Modelship as `MSHIP_TRUSTED_IDENTITY_HEADER`. |
 | `modelship_oauth` | `false` | Reserved input; currently not consumed by the role. |
-| `modelship_config_storage` | `memory://` | State-store URI passed as `MSHIP_STATE_STORE`. |
-| `modelship_redis_password` | `""` | Redis password passed as `MSHIP_REDIS_PASSWORD`. Treat it as a secret. |
+| `modelship_config_storage` | Redis URI at localhost on head and `modelship_head_node_address` on workers | State-store URI passed as `MSHIP_STATE_STORE`. The head uses `redis://127.0.0.1:6379/0`; each worker uses `redis://<modelship_head_node_address>:6379/0`. Valkey is installed on the head by default. Set this to a remote Redis-compatible URI when using an external store. |
+| `modelship_redis_password` | `{{ modelship_ray_auth_token }}` | Password passed as `MSHIP_REDIS_PASSWORD` and used to configure Valkey. Treat it as a secret. |
+| `modelship_valkey_enabled` | `true` | Install and configure Valkey on the head node. Disable when using an external state store or managing Valkey separately. |
+| `modelship_valkey_bind` | Ray private IP | Additional address on which the head's Valkey instance listens, so workers can reach it. Valkey also listens on loopback. Restrict network access to trusted cluster nodes. |
+| `modelship_valkey_disable_memory_deny_write_execute` | `false` | Disable the Valkey systemd `MemoryDenyWriteExecute` restriction. Intended only for containerized test environments where the packaged restriction prevents Valkey from starting. |
 | `modelship_env` | `{}` | Additional Modelship environment values; these override the role's default environment values when keys overlap. |
 | `modelship_head_node` | `true` | Whether this node is the Ray head or a worker. |
 | `modelship_do_setup` | `true` | Run the Modelship installation and bootstrap steps. |
 | `modelship_max_workers` | `"6"` | Maximum number of worker nodes in the provider-managed Ray cluster. |
-| `modelship_head_node_address` | `""` | Ray head address to use on a worker node. |
+| `modelship_head_node_address` | `""` | Ray head address to use on a worker node. For the default state-store URI, this must be the head's private IP address or a hostname reachable by workers. The playbook maps its `ray_address` input to this variable. |
 | `modelship_autocaler_env_file` | `{{ modelship_home }}/modelship.env` | Environment file used by the autoscaler service. The variable is spelled `autocaler` in the role. |
 | `modelship_version` | `""` | Optional `mship` version to install. Empty installs the latest available version. |
 | `modelship_python_version` | `""` | Optional Python version used to install `mship`. |
