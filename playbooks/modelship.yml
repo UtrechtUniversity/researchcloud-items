@@ -32,7 +32,7 @@
         nginx_reverse_proxy_locations:
           - name: modelship # testing using the Galaxy component Nginx config
             location: "{{ base_path | default('/', true) }}"
-            proxy_pass: http://localhost:8080
+            proxy_pass: http://localhost:8000
             auth: sram
   tasks:
     - name: Allow configured group to use modelship command
