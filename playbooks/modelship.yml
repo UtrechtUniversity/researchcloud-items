@@ -29,7 +29,7 @@
         modelship_version: "{{ version | default('') }}"
         modelship_python_version: "{{ python_version | default('') }}"
         modelship_valkey_enabled: "{{ valkey_enabled | default(true, true) }}"
-        modelship_valkey_disable_memory_deny_write_execute: "{{ valkey_disable_memory_deny_write_execute | default(false, true) }}"
+        modelship_valkey_disable_memory_deny_write_execute: "{{ 'molecule-notest' in ansible_skip_facts }}"
     - role: nginx_reverse_proxy
       when: expose_api | default(false, true) | bool
       vars:

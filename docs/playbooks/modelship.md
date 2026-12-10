@@ -41,7 +41,6 @@ At the moment no models are deployed by default. After the head is working, user
 | `src_token` | `""` | SURF ResearchCloud API token for the Ray provider autoscaler. Treat it as a secret. |
 | `do_setup` | `true` | Run the Modelship installation and bootstrap steps. |
 | `valkey_enabled` | `true` | Whether to store Modelship state in Valkey (redis). |
-| `valkey_disable_memory_deny_write_execute` | `false` | Disable Valkey's systemd memory execution restriction. Use only in container environments where the restriction prevents Valkey from starting. |
 | `version` | `""` | Optional version of `mship` to install. Empty installs the latest available version. |
 | `python_version` | `""` | Optional Python version used to install `mship`. |
 | `modelship_max_workers` | `"6"` | Maximum number of worker nodes in the provider-managed Ray cluster. |
