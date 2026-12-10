@@ -43,7 +43,6 @@ For a worker, set `modelship_head_node: false`, configure `modelship_head_node_a
 | `modelship_src_token` | `""` | SURF ResearchCloud API token used by the Ray provider autoscaler. Treat it as a secret. |
 | `modelship_config_path` | `""` | Reserved input; currently not consumed by the role. |
 | `modelship_auth_header` | `REMOTE_USER` | Trusted identity header passed to Modelship as `MSHIP_TRUSTED_IDENTITY_HEADER`. |
-| `modelship_oauth` | `false` | Reserved input; currently not consumed by the role. |
 | `modelship_config_storage` | Redis URI at localhost on head and `modelship_head_node_address` on workers | State-store URI passed as `MSHIP_STATE_STORE`. The head uses `redis://127.0.0.1:6379/0`; each worker uses `redis://<modelship_head_node_address>:6379/0`. Valkey is installed on the head by default. Set this to a remote Redis-compatible URI when using an external store. |
 | `modelship_redis_password` | `{{ modelship_ray_auth_token }}` | Password passed as `MSHIP_REDIS_PASSWORD` and used to configure Valkey. Treat it as a secret. |
 | `modelship_valkey_enabled` | `true` | Install and configure Valkey on the head node. Disable when using an external state store or managing Valkey separately. |

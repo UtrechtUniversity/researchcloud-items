@@ -25,7 +25,6 @@
         modelship_src_token: "{{ src_token | default('') }}"
         modelship_config_path: "{{ config_path | default('') }}"
         modelship_auth_header: REMOTE_USER
-        modelship_oauth: false
         modelship_do_setup: "{{ do_setup | default(true, true) }}"
         modelship_version: "{{ version | default('') }}"
         modelship_python_version: "{{ python_version | default('') }}"
