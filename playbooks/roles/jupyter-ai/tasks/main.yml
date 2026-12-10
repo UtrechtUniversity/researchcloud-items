@@ -1,0 +1,18 @@
+---
+- name: Validate Jupyter AI installation target
+  ansible.builtin.assert:
+    that:
+      - jupyter_ai_user | length > 0
+      - jupyter_ai_venv | length > 0
+    fail_msg: "jupyter_ai_user and jupyter_ai_venv must be set by the playbook."
+
+- name: Install Jupyter AI extension into JupyterHub venv
+  become_user: "{{ jupyter_ai_user }}"
+  become: true
+  ansible.builtin.pip:
+    name: "{{ jupyter_ai_package }}{{ ('==' + jupyter_ai_version) if jupyter_ai_version != '*' else '' }}"
+    executable: uv_pip
+    state: present
+  environment:
+    VIRTUAL_ENV: "{{ jupyter_ai_venv }}"
+  notify: Restart JupyterHub

@@ -1,0 +1,16 @@
+[Unit]
+Description=vLLM OpenAI-compatible server
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=exec
+ExecStartPre=-{{ vllm_docker_command }} rm -f {{ vllm_container_name }}
+ExecStart={{ vllm_docker_command }} run --rm --name {{ vllm_container_name }} --ipc=host -p {{ vllm_effective_host }}:{{ vllm_port }}:{{ vllm_container_port }}{% if fact_workspace_has_gpu %} --gpus all{% endif %}{% for arg in vllm_effective_docker_extra_args %} {{ arg }}{% endfor %}{% for key, value in vllm_effective_environment.items() %} -e {{ key }}={{ value | quote }}{% endfor %} {{ vllm_effective_image }} {{ vllm_effective_model }} --host 0.0.0.0 --port {{ vllm_container_port }}{{ (' ' + vllm_effective_extra_args) if vllm_effective_extra_args | length > 0 else '' }}
+ExecStop={{ vllm_docker_command }} stop --time=30 {{ vllm_container_name }}
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

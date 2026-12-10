@@ -1,0 +1,17 @@
+---
+galaxy_info:
+  author: Utrecht University
+  description: Install and serve an OpenAI-compatible vLLM endpoint.
+  license: GPLv3
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+dependencies:
+  - require_src_docker
+  - role: fact_workspace_info
+    vars:
+      fact_workspace_info_facts:
+        - gpu
