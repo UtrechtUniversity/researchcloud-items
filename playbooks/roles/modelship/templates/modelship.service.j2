@@ -10,7 +10,7 @@ EnvironmentFile={{ modelship_home }}/{{ ray_service_name  }}.env
 Environment="PATH={{ modelship_venv }}/bin:{{ modelship_home }}/.local/bin/:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 {% if ray_head_node %}
 ExecStart={{ modelship_home }}/.local/bin/mship start
-ExecStopPost={{ modelship_venv }}/bin/ray down -y /home/{{ modelship_user }}/ray_bootstrap_config.yaml
+ExecStopPost={{ modelship_venv }}/bin/ray down --workers-only -y /home/{{ modelship_user }}/ray_bootstrap_config.yaml
 {% else %}
 ExecStart={{ modelship_home }}/.local/bin/mship join --gcs-address ${RAY_ADDRESS}
 {% endif %}
