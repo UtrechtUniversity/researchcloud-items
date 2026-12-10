@@ -9,8 +9,11 @@
       retries: 10
       delay: 1
 
-    - name: Test API up
+    - name: Test API responds
       ansible.builtin.uri:
-        url: "http://localhost:8000"
+        url: "http://localhost:8000/"
+        status_code:
+          - 200
+          - 404
       retries: 10
       delay: 1

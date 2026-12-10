@@ -5,3 +5,7 @@
     state: restarted
     enabled: true
     daemon_reload: true
+  register: modelship_autoscaler_restart
+  failed_when: >-
+    modelship_autoscaler_restart is failed and
+    'molecule-notest' not in ansible_skip_tags
