@@ -1,9 +1,32 @@
 ---
+- name: Set effective GPU vLLM configuration
+  ansible.builtin.set_fact:
+    vllm_effective_image: "{{ vllm_gpu_image }}"
+    vllm_effective_model: "{{ vllm_gpu_model }}"
+    vllm_effective_host: "{{ vllm_gpu_host }}"
+    vllm_effective_docker_extra_args: "{{ vllm_gpu_docker_extra_args }}"
+    vllm_effective_extra_args: "{{ vllm_gpu_extra_args }}"
+    vllm_effective_environment: "{{ vllm_gpu_environment }}"
+  when: vllm_enabled | bool
+
+- name: Set effective CPU vLLM configuration
+  ansible.builtin.set_fact:
+    vllm_effective_image: "{{ vllm_image }}"
+    vllm_effective_model: "{{ vllm_model }}"
+    vllm_effective_host: "{{ vllm_host }}"
+    vllm_effective_docker_extra_args: "{{ vllm_docker_extra_args }}"
+    vllm_effective_extra_args: "{{ vllm_extra_args }}"
+    vllm_effective_environment: "{{ vllm_environment }}"
+  when:
+    - vllm_enabled | bool
+    - not fact_workspace_has_gpu
+
 - name: Validate vLLM configuration
   ansible.builtin.assert:
     that:
-      - vllm_model | length > 0
-    fail_msg: "vllm_model must be set when vllm_enabled is true."
+      - vllm_effective_model | length > 0
+      - vllm_effective_image | length > 0
+    fail_msg: "The effective vLLM model and image must be set when vllm_enabled is true."
   when: vllm_enabled | bool
 
 - name: Check for an existing vLLM systemd service
@@ -33,89 +56,13 @@
     - not vllm_enabled | bool
     - vllm_service_file.stat.exists
 
-- name: Create vLLM group
+- name: Pull vLLM image
   become: true
-  ansible.builtin.group:
-    name: "{{ vllm_group }}"
-    state: present
+  community.docker.docker_image:
+    name: "{{ vllm_effective_image }}"
+    source: pull
   when: vllm_enabled | bool
-
-- name: Create vLLM user
-  become: true
-  ansible.builtin.user:
-    name: "{{ vllm_user }}"
-    group: "{{ vllm_group }}"
-    system: true
-    home: /var/lib/{{ vllm_user }}
-    create_home: true
-    shell: /usr/sbin/nologin
-  when: vllm_enabled | bool
-
-- name: Prepare vLLM virtual environment directory
-  become: true
-  ansible.builtin.file:
-    path: "{{ vllm_venv }}"
-    state: directory
-    owner: "{{ vllm_user }}"
-    group: "{{ vllm_group }}"
-    mode: "0755"
-  when: vllm_enabled | bool
-
-- name: Create vLLM virtual environment with uv
-  ansible.builtin.include_role:
-    name: uv
-  vars:
-    uv_become: true
-    uv_become_user: "{{ vllm_user }}"
-    uv_venvs:
-      - path: "{{ vllm_venv }}"
-        python: "{{ vllm_python }}"
-        python_preference: system
-  when: vllm_enabled | bool
-
-- name: Install GPU vLLM package
-  become: true
-  become_user: "{{ vllm_user }}"
-  ansible.builtin.pip:
-    name: "{{ vllm_package }}"
-    executable: uv_pip
-    state: present
-  environment:
-    VIRTUAL_ENV: "{{ vllm_venv }}"
-  when:
-    - vllm_enabled | bool
-    - fact_workspace_has_gpu
   notify: Restart vLLM
-
-- name: Install CPU vLLM package
-  become: true
-  become_user: "{{ vllm_user }}"
-  ansible.builtin.pip:
-    name: "{{ vllm_package }}"
-    executable: uv_pip
-    extra_args: >-
-      --extra-index-url {{ vllm_cpu_index_url }}
-      --index-strategy first-index
-      --torch-backend cpu
-    state: present
-  environment:
-    VIRTUAL_ENV: "{{ vllm_venv }}"
-  when:
-    - vllm_enabled | bool
-    - not fact_workspace_has_gpu
-  notify: Restart vLLM
-
-- name: Set vLLM service environment
-  ansible.builtin.set_fact:
-    vllm_service_environment: >-
-      {{
-        vllm_environment
-        | combine((not fact_workspace_has_gpu) | ternary(
-            {'VLLM_TARGET_DEVICE': 'cpu'},
-            {}
-          ))
-      }}
-  when: vllm_enabled | bool
 
 - name: Install vLLM systemd service
   become: true

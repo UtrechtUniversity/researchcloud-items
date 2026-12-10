@@ -10,6 +10,7 @@ galaxy_info:
         - jammy
         - noble
 dependencies:
+  - require_src_docker
   - role: fact_workspace_info
     vars:
       fact_workspace_info_facts:

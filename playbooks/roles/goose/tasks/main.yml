@@ -152,7 +152,7 @@
     dest: /etc/goose/api.env
     owner: root
     # Use the JupyterHub group when JupyterHub is present, otherwise fall back to the default ``goose_api_key_group`` (e.g., "fuse").
-    group: "{{ goose_jupyterhub_config.stat.exists | ternary(jupyterhub_allowed_users_group, goose_api_key_group) }}"
+    group: "{{ goose_jupyterhub_config.stat.exists | ternary(jupyterhub_allowed_users_group | default(goose_api_key_group), goose_api_key_group) }}"
     content: |
       WILLMA_API_KEY={{ WILLMA_API_KEY | quote }}
     mode: "0640"

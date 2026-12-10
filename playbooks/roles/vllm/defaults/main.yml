@@ -1,14 +1,34 @@
 ---
 vllm_enabled: true
-vllm_user: vllm
-vllm_group: vllm
 vllm_service_name: vllm
-vllm_venv: /opt/vllm
-vllm_python: python3
-vllm_package: vllm
-vllm_cpu_index_url: https://wheels.vllm.ai/nightly/cpu
+vllm_image: vllm/vllm-openai:latest
+vllm_docker_command: /usr/bin/docker
+vllm_container_name: vllm
+vllm_container_port: 8000
+vllm_docker_extra_args: []
 vllm_model: Qwen/Qwen2.5-7B-Instruct
 vllm_host: 127.0.0.1
 vllm_port: 8000
 vllm_extra_args: ""
 vllm_environment: {}
+vllm_gpu_image: vllm/vllm-openai:qwen4
+vllm_gpu_host: 0.0.0.0
+vllm_gpu_docker_extra_args:
+  - --privileged
+  - -v
+  - /root/.cache/huggingface:/root/.cache/huggingface
+vllm_gpu_model: Qwen/Qwen4-35B-A3B-FP8
+vllm_gpu_extra_args: >-
+  --trust-remote-code
+  --enable-prefix-caching
+  --tensor-parallel-size 1
+  --max-model-len auto
+  --disable-flashinfer-autotune
+  --kv-cache-dtype nvfp4
+  --attention-config.indexer_kv_dtype fp8
+  --enable-auto-tool-choice
+  --tool-call-parser qwen4
+  --reasoning-parser qwen4
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
+vllm_gpu_environment:
+  VLLM_USE_RUST_FRONTEND: "1"

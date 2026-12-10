@@ -1,0 +1,6 @@
+---
+- name: Install vLLM
+  hosts: all
+  gather_facts: true
+  roles:
+    - role: vllm

@@ -70,6 +70,8 @@ status should be indicated in the description field of the catalog plugin item.
 - [anaconda](playbooks/anaconda.md)  python data science development
 - [keycloak](playbooks/keycloak.md)  OpenIDConnect/SAML Server
 - [goose](playbooks/goose.md)   goose open source AI agent
+- [jupyter-ai](playbooks/jupyter-ai.md)   install Jupyter AI into JupyterHub
+- [vllm](playbooks/vllm.md)   install and serve vLLM
 
 
 ## Roles
