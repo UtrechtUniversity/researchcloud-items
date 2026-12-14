@@ -1,7 +1,7 @@
 ---
 - name: Install Modelship
   hosts: all
-  gather_facts: false
+  gather_facts: true
   vars:
     _username: modelship
     _mship_real_bin: /home/modelship/.local/bin/mship   # uv tool bin dir for that user
@@ -15,6 +15,9 @@
       no_log: true
 
   roles:
+    - role: uv
+      vars:
+        uv_force_install: true
     - role: modelship
       vars:
         modelship_head_node: "{{ head_node | default(true, true) }}"
