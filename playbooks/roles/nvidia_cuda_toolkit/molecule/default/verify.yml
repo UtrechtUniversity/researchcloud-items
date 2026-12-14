@@ -1,0 +1,13 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Gather installed package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert CUDA toolkit package is installed
+      ansible.builtin.assert:
+        that:
+          - "'cuda-toolkit' in ansible_facts.packages"

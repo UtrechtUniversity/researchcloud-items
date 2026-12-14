@@ -37,11 +37,11 @@ max_workers: {{ ray_src_max_workers }} # Global cap on worker nodes across the w
 # These need to be defined but can be left empty if not needed.
 initialization_commands: []
 worker_setup_commands:
-  - if which nvidia-smi &>/dev/null; then MSHIP_VARIANT=cuda; else MSHIP_VARIANT=cpu; fi; echo 'export MSHIP_VARIANT=$MSHIP_VARIANT' >> .bashrc
+  - export PATH="/usr/local/cuda/bin:$PATH" && if command -v nvcc >/dev/null 2>&1; then MSHIP_VARIANT=cuda; else MSHIP_VARIANT=cpu; fi; echo 'export PATH="/usr/local/cuda/bin:$PATH"; if command -v nvcc >/dev/null 2>&1; then export MSHIP_VARIANT=cuda; else export MSHIP_VARIANT=cpu; fi' >> .bashrc
   - source modelship.env && uv tool install --python ###MSHIP_INSTALLED_PYTHON_VERSION### mship==###MSHIP_INSTALLED_VERSION###
-  - source modelship.env && if [ "$MSHIP_STATE_STORE" = "redis://127.0.0.1:6379/0" ]; then export MSHIP_STATE_STORE="redis://${RAY_HEAD_IP:?RAY_HEAD_IP is not set}:6379/0"; fi && uv tool run mship bootstrap
+  - export PATH="/usr/local/cuda/bin:$PATH" && source modelship.env && if command -v nvcc >/dev/null 2>&1; then export MSHIP_VARIANT=cuda; else export MSHIP_VARIANT=cpu; fi && if [ "$MSHIP_STATE_STORE" = "redis://127.0.0.1:6379/0" ]; then export MSHIP_STATE_STORE="redis://${RAY_HEAD_IP:?RAY_HEAD_IP is not set}:6379/0"; fi && uv tool run mship bootstrap
 worker_start_ray_commands:
-  - source modelship.env && if [ "$MSHIP_STATE_STORE" = "redis://127.0.0.1:6379/0" ]; then export MSHIP_STATE_STORE="redis://${RAY_HEAD_IP:?RAY_HEAD_IP is not set}:6379/0"; fi && .local/bin/mship join
+  - export PATH="/usr/local/cuda/bin:$PATH" && source modelship.env && if command -v nvcc >/dev/null 2>&1; then export MSHIP_VARIANT=cuda; else export MSHIP_VARIANT=cpu; fi && if [ "$MSHIP_STATE_STORE" = "redis://127.0.0.1:6379/0" ]; then export MSHIP_STATE_STORE="redis://${RAY_HEAD_IP:?RAY_HEAD_IP is not set}:6379/0"; fi && .local/bin/mship join
 head_setup_commands: []
 file_mounts: {}
 cluster_synced_files: []

@@ -1,0 +1,29 @@
+---
+- name: Gather system facts required for the CUDA repository URL
+  when: >-
+    ansible_distribution is not defined or
+    ansible_distribution_version is not defined or
+    ansible_architecture is not defined
+  ansible.builtin.setup:
+    gather_subset:
+      - min
+
+- name: Install CUDA toolkit on Ubuntu
+  when: ansible_distribution == "Ubuntu"
+  block:
+    - name: Download NVIDIA CUDA repository keyring
+      ansible.builtin.get_url:
+        url: "https://developer.download.nvidia.com/compute/cuda/repos/{{ ansible_distribution | lower }}{{ ansible_distribution_version | replace('.', '') }}/{{ ansible_architecture }}/cuda-keyring_1.1-1_all.deb"
+        dest: /tmp/cuda-keyring.deb
+        mode: "0644"
+
+    - name: Install NVIDIA CUDA repository keyring
+      ansible.builtin.apt:
+        deb: /tmp/cuda-keyring.deb
+        state: present
+
+    - name: Install CUDA toolkit
+      ansible.builtin.apt:
+        name: cuda-toolkit
+        state: present
+        update_cache: true

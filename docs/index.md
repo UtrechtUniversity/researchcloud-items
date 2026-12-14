@@ -98,9 +98,10 @@ The status of a role is either Experimental or Supported. Supported roles are su
 - [jupyterhub_standalone_proxy](roles/jupyterhub_standalone_proxy.md) use [Jupyter Standalone Proxy](https://jupyter-server-proxy.readthedocs.io/en/latest/standalone.html) to spawn an arbritary web application running as a logged in user.
 - [keycloak](roles/keycloak.md)
 - [matlab](roles/matlab.md)
-- [modelship](roles/modelship.md) install Modelship on a Ray cluster
 - [miniconda](roles/miniconda.md)
+- [modelship](roles/modelship.md) install Modelship on a Ray cluster
 - [nextflow](playbooks/nextflow.md) [Nextflow](https://nextflow.io) workflow engine
+- [nvidia_cuda_toolkit](roles/nvidia_cuda_toolkit.md) install the NVIDIA CUDA toolkit
 - [nginx_reverse_proxy](roles/nginx_reverse_proxy.md)
 - [nginx_uwsgi](roles/nginx_uwsgi.md) serve uWSGI applications with the SRC-Nginx installation
 - [openvscode](roles/openvscodeserver.md) install OpenVSCode server

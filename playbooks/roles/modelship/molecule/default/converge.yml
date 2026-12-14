@@ -2,6 +2,8 @@
 - name: Converge
   hosts: all
   gather_facts: true
+  vars:
+    fact_workspace_has_gpu: false
   roles:
     # Include both worker and head one node. DON'T do this in production.
     - role: modelship

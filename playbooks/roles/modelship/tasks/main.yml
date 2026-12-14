@@ -1,4 +1,9 @@
 ---
+- name: Install CUDA toolkit when a GPU is available
+  when: fact_workspace_has_gpu
+  ansible.builtin.include_role:
+    name: nvidia_cuda_toolkit
+
 - name: Install Ray private IP detection helper
   when:
     - modelship_head_node
@@ -75,6 +80,8 @@
       ansible.builtin.command:
         cmd: uv tool run mship bootstrap --{{ modelship_variant }}
         creates: "{{ modelship_venv }}"
+      environment:
+        PATH: "/usr/local/cuda/bin:{{ ansible_env.PATH }}"
 
     - name: Install SRC autoscaler library
       when: modelship_head_node
