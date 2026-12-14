@@ -1,0 +1,36 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Check files that setup should not create
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: modelship_nosetup_files
+      loop:
+        - /home/modelship/.local/bin/mship
+        - /home/modelship/.modelship
+        - /etc/systemd/system/modelship.service
+        - /etc/systemd/system/modelship_autoscaler.service
+
+    - name: Verify setup artifacts are absent
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists == false
+        fail_msg: "Unexpected setup artifact exists: {{ item.item }}"
+      loop: "{{ modelship_nosetup_files.results }}"
+
+    - name: Check Ray configuration created without service setup
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: modelship_nosetup_config_files
+      loop:
+        - /home/modelship/modelship.env
+        - /home/modelship/ray_bootstrap_config.yaml
+
+    - name: Verify configuration files are present
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+        fail_msg: "Missing configuration file: {{ item.item }}"
+      loop: "{{ modelship_nosetup_config_files.results }}"
