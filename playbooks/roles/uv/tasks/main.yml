@@ -38,7 +38,7 @@
           {{ uu_pipx_bin }}/uv pip "$@"
 
 - name: Install python versions and venvs
-  when: (uv_python_versions | length) > 0 or (uv_vens | length) > 0
+  when: (uv_python_versions | length) > 0 or (uv_venvs | length) > 0
   block:
 
     - name: Define python versions to be installed
