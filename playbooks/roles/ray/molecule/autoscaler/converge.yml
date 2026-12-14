@@ -6,6 +6,7 @@
     - role: ray
       vars:
         ray_head_node: true
+        ray_journald_enabled: false
         ray_head_no_cpu: true
         ray_dashboard_host: "0.0.0.0" # bind the dashboard to localhost for debugging
         ray_fail_hard: true

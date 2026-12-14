@@ -194,7 +194,9 @@
     - Fail if ray is not active
 
 - name: Enable logrotation for service
-  when: ray_setup
+  when:
+    - ray_setup
+    - not (ray_journald_enabled | bool)
   ansible.builtin.blockinfile:
     path: /etc/logrotate.d/{{ ray_service_name }}
     block: >

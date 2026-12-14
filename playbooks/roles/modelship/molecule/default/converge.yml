@@ -7,6 +7,7 @@
     - role: modelship
       vars:
         modelship_service_name: head_modelship
+        modelship_journald_enabled: false
         modelship_ray_auth_token: foobar
         modelship_valkey_disable_memory_deny_write_execute: true
         ray_tmp_dir: /tmp/head
@@ -14,6 +15,7 @@
     - role: modelship
       vars:
         modelship_service_name: worker_modelship
+        modelship_journald_enabled: false
         modelship_head_node: false
         modelship_ray_auth_token: foobar
         ray_tmp_dir: /tmp/worker

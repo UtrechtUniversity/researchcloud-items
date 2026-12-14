@@ -3,6 +3,20 @@
   hosts: all
   gather_facts: false
   tasks:
+    - name: Read Ray service definitions
+      ansible.builtin.slurp:
+        src: "/etc/systemd/system/{{ item }}.service"
+      loop:
+        - ray_head
+        - ray_worker
+      register: ray_service_files
+
+    - name: Verify Ray test log destinations
+      ansible.builtin.assert:
+        that:
+          - "'StandardOutput=append:/var/log/' in (item.content | b64decode)"
+      loop: "{{ ray_service_files.results }}"
+
     - name: Test dashboard up
       ansible.builtin.uri:
         url: http://0.0.0.0:8265/

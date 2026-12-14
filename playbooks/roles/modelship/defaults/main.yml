@@ -1,6 +1,7 @@
 ---
 modelship_user: modelship
 modelship_home: /home/{{ modelship_user }}
+modelship_journald_enabled: true
 modelship_admin_group: ""
 modelship_ray_auth_token: ""
 modelship_service_name: modelship

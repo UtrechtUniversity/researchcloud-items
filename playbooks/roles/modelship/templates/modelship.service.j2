@@ -19,12 +19,23 @@ ExecStopPost=/usr/bin/rm -rf {{ ray_tmp_dir }}
 Restart=on-failure
 
 Environment=TMPDIR={{ ray_tmp_dir }}
+{% if not modelship_journald_enabled | bool %}
 LogsDirectory=modelship
 LogsDirectoryMode=0750
+{% else %}
+Environment=RAY_LOG_TO_STDERR=1
+{% endif %}
 UMask=0027
 
+{% if modelship_journald_enabled | bool %}
+StandardOutput=journal
+StandardError=journal
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=100
+{% else %}
 StandardOutput=append:/var/log/modelship/{{ ray_service_name }}.log
 StandardError=append:/var/log/modelship/{{ ray_service_name }}.log
+{% endif %}
 
 # Ray needs high limits
 TasksMax=infinity

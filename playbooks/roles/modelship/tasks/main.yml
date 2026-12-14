@@ -98,6 +98,7 @@
   vars:
     ray_user: "{{ modelship_user }}"
     ray_head_node: "{{ modelship_head_node }}"
+    ray_journald_enabled: "{{ modelship_journald_enabled }}"
     ray_head_node_address: "{{ modelship_head_node_address }}"
     ray_head_node_port: "6380"
     ray_env: "{{ modelship_final_env }}"
@@ -140,6 +141,7 @@
     - Restart autoscaler systemd service
 
 - name: Create log dir
+  when: not (modelship_journald_enabled | bool)
   ansible.builtin.file:
     path: /var/log/modelship
     state: directory
@@ -148,6 +150,7 @@
     mode: "0750"
 
 - name: Enable logrotation
+  when: not (modelship_journald_enabled | bool)
   ansible.builtin.template:
     src: logrotate-modelship.j2
     dest: /etc/logrotate.d/modelship

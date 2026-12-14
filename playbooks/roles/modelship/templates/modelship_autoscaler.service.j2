@@ -14,8 +14,9 @@ Environment="PATH={{ modelship_venv }}/bin:/usr/local/sbin:/usr/local/bin:/usr/s
 ExecStartPre={{ modelship_home }}/.modelship/envs/{{ modelship_variant }}/.venv/bin/ray status --address=${RAY_ADDRESS}
 ExecStart={{ modelship_home }}/.modelship/envs/{{ modelship_variant }}/.venv/bin/python -m ray.autoscaler._private.monitor \
     --gcs-address=${RAY_ADDRESS} \
-    --autoscaling-config={{ modelship_home }}/ray_bootstrap_config.yaml \
+    --autoscaling-config={{ modelship_home }}/ray_bootstrap_config.yaml{% if not modelship_journald_enabled | bool %} \
     --logs-dir=/var/log/modelship/autoscaler
+{% endif %}
 
 Restart=on-failure
 RestartSec=10
@@ -28,11 +29,24 @@ NoNewPrivileges=true
 ProtectSystem=full
 {% endif %}
 
+{% if modelship_journald_enabled | bool %}
+Environment=RAY_LOG_TO_STDERR=1
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=100
+{% else %}
 LogsDirectory=modelship/autoscaler
 LogsDirectoryMode=0750
+{% endif %}
 UMask=0027
 
 Environment=TMPDIR=/tmp/
+{% if modelship_journald_enabled | bool %}
+StandardOutput=journal
+StandardError=journal
+{% else %}
+StandardOutput=append:/var/log/modelship/autoscaler.service.log
+StandardError=append:/var/log/modelship/autoscaler.service.log
+{% endif %}
 
 [Install]
 WantedBy=multi-user.target

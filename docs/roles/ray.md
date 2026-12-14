@@ -73,6 +73,7 @@ Store the token securely (for example, as a ResearchCloud secret) and use the sa
 | `ray_fail_hard` | `false` | When `true`, fail the role if the Ray status check after a service restart does not report the cluster as active. |
 | `ray_service_prefix` | `""` | Optional prefix for the systemd service name, allowing multiple Ray services on one machine. |
 | `ray_service_template` | `ray.service.j2` | Path to template file to render the Ray systemd service definition. |
+| `ray_journald_enabled` | `true` | Send Ray service output to journald with a per-service rate limit of 100 messages per 30 seconds. Set to `false` only where journald is unavailable; file logging and log rotation are enabled instead. |
 | `ray_log_to_stderr` | `false` | Add the explicit `RAY_LOG_TO_STDERR=1` setting to the systemd service environment. |
 | `ray_tmp_dir` | `/tmp/` | Path to the temporary directory that Ray should use for data and sockets. |
 | `ray_src_max_workers` | `6` | Maximum number of total nodes for the Ray SURF ResearchCloud autoscaler cluster definition. |
@@ -88,7 +89,7 @@ Store the token securely (for example, as a ResearchCloud secret) and use the sa
 
 ## Technical details
 
-The role creates the virtual environment under `/opt/` and runs the service as the user configured by `ray_user`. The default service names are `ray_head` and `ray_worker`; `ray_service_prefix` is added to the name when set. The service logs to `/var/log/<service-name>.log`.
+The role creates the virtual environment under `/opt/` and runs the service as the user configured by `ray_user`. The default service names are `ray_head` and `ray_worker`; `ray_service_prefix` is added to the name when set. By default, service output is sent to journald and limited to 100 messages per 30 seconds. Set `ray_journald_enabled: false` only in environments where journald is unavailable; this writes logs to `/var/log/<service-name>.log` and enables log rotation.
 
 The head uses ports 6379, 8265, and 10001 by default for cluster connections, the dashboard, and Ray Client, respectively. Ensure the required ports are reachable between cluster nodes and client machines. The dashboard binds to loopback by default; changing `ray_dashboard_host` may expose it to other machines, so restrict network access accordingly.
 

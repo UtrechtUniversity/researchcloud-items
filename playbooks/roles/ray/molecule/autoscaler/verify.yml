@@ -11,6 +11,16 @@
         - systemctl is-active ray_head.service
         - systemctl show ray_head.service -p ExecStopPost | grep -q 'ray down' # ensure an ExecStopPost is defined, which in production is needed to destroy all worker workspaces on service stop.
 
+    - name: Read Ray service definition
+      ansible.builtin.slurp:
+        src: /etc/systemd/system/ray_head.service
+      register: ray_service_file
+
+    - name: Verify Ray test log destination
+      ansible.builtin.assert:
+        that:
+          - "'StandardOutput=append:/var/log/ray_head.log' in (ray_service_file.content | b64decode)"
+
     - name: Test dashboard up
       ansible.builtin.uri:
         url: http://0.0.0.0:8265/

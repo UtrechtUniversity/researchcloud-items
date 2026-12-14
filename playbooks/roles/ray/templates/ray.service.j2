@@ -50,11 +50,18 @@ ExecStopPost={{ ray_cmd }} down --workers-only -y /home/{{ ray_user }}/ray_boots
 Restart=on-failure
 
 Environment=TMPDIR={{ ray_tmp_dir }}
-{%- if ray_log_to_stderr -%}
+{% if ray_log_to_stderr %}
 Environment=RAY_LOG_TO_STDERR=1
-{%- endif -%}
+{% endif %}
+{% if ray_journald_enabled | bool %}
+StandardOutput=journal
+StandardError=journal
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=100
+{% else %}
 StandardOutput=append:/var/log/{{ ray_service_name }}.log
 StandardError=append:/var/log/{{ ray_service_name }}.log
+{% endif %}
 
 # Ray needs high limits
 TasksMax=infinity
