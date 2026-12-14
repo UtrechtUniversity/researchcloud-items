@@ -2,5 +2,7 @@
 - name: Converge
   hosts: all
   gather_facts: true
+  vars:
+    fact_workspace_has_gpu: false
   roles:
     - role: nvidia_cuda_toolkit

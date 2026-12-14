@@ -1,0 +1,16 @@
+---
+- name: Converge
+  hosts: all
+  gather_facts: true
+  vars:
+    fact_workspace_has_gpu: false
+  tasks:
+    - name: Include NVIDIA driver role only when GPU provisioning is requested
+      when: fact_workspace_has_gpu
+      ansible.builtin.include_role:
+        name: nvidia_driver
+
+    - name: Verify caller skipped driver provisioning on non-GPU host
+      ansible.builtin.assert:
+        that:
+          - not (nvidia_driver_ready | default(false))

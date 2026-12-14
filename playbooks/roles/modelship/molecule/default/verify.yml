@@ -107,14 +107,29 @@
       register: modelship_autoscaler_head_ip_references
       changed_when: false
 
-    - name: Autoscaler config selects CUDA only when nvcc is available
+    - name: Autoscaler config selects CUDA only when the NVIDIA driver is usable
       ansible.builtin.command:
-        cmd: grep -c 'command -v nvcc' /home/modelship/ray_bootstrap_config.yaml
+        cmd: grep -c 'nvidia-smi -L' /home/modelship/ray_bootstrap_config.yaml
+      register: modelship_autoscaler_driver_checks
+      changed_when: false
+
+    - name: Autoscaler config does not require the CUDA toolkit
+      ansible.builtin.command:
+        cmd: grep -c 'nvcc' /home/modelship/ray_bootstrap_config.yaml
       register: modelship_autoscaler_nvcc_checks
+      failed_when: modelship_autoscaler_nvcc_checks.rc == 0
+      changed_when: false
+
+    - name: Autoscaler config passes vLLM loader selection through the environment
+      ansible.builtin.command:
+        cmd: grep -c 'MSHIP_EXTRA_LOADERS' /home/modelship/ray_bootstrap_config.yaml
+      register: modelship_autoscaler_loader_env_checks
       changed_when: false
 
     - name: Verify state store is resolved during worker setup and startup
       ansible.builtin.assert:
         that:
           - modelship_autoscaler_head_ip_references.stdout == "2"
-          - modelship_autoscaler_nvcc_checks.stdout == "3"
+          - modelship_autoscaler_driver_checks.stdout == "3"
+          - modelship_autoscaler_nvcc_checks.rc != 0
+          - modelship_autoscaler_loader_env_checks.stdout == "2"

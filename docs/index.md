@@ -101,9 +101,10 @@ The status of a role is either Experimental or Supported. Supported roles are su
 - [miniconda](roles/miniconda.md)
 - [modelship](roles/modelship.md) install Modelship on a Ray cluster
 - [nextflow](playbooks/nextflow.md) [Nextflow](https://nextflow.io) workflow engine
-- [nvidia_cuda_toolkit](roles/nvidia_cuda_toolkit.md) install the NVIDIA CUDA toolkit
 - [nginx_reverse_proxy](roles/nginx_reverse_proxy.md)
 - [nginx_uwsgi](roles/nginx_uwsgi.md) serve uWSGI applications with the SRC-Nginx installation
+- [nvidia_cuda_toolkit](roles/nvidia_cuda_toolkit.md) install the NVIDIA CUDA toolkit
+- [nvidia_driver](roles/nvidia_driver.md) install and verify the NVIDIA GPU driver
 - [openvscode](roles/openvscodeserver.md) install OpenVSCode server
 - [openrefine](roles/openrefine.md) installs the OpenRefine data cleaning and manipulation webapp
 - [pip](roles/pip.md)  install pip

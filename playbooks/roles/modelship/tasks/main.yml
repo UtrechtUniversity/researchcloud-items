@@ -1,8 +1,34 @@
 ---
-- name: Install CUDA toolkit when a GPU is available
+- name: Install NVIDIA GPU driver when a GPU is available
   when: fact_workspace_has_gpu
   ansible.builtin.include_role:
-    name: nvidia_cuda_toolkit
+    name: nvidia_driver
+
+- name: Install CUDA build dependencies for Modelship GPU workers
+  when:
+    - modelship_variant == "cuda"
+    - modelship_final_env.MSHIP_EXTRA_LOADERS is search('(^|,)(vllm|diffusers)(,|$)')
+  block:
+    - name: Download NVIDIA CUDA repository keyring for vLLM builds
+      ansible.builtin.get_url:
+        url: "https://developer.download.nvidia.com/compute/cuda/repos/{{ ansible_distribution | lower }}{{ ansible_distribution_version | replace('.', '') }}/{{ ansible_architecture }}/cuda-keyring_1.1-1_all.deb"
+        dest: /tmp/cuda-keyring.deb
+        mode: "0644"
+
+    - name: Install NVIDIA CUDA repository keyring for vLLM builds
+      ansible.builtin.apt:
+        deb: /tmp/cuda-keyring.deb
+        state: present
+
+    - name: Install vLLM CUDA build dependencies
+      ansible.builtin.apt:
+        name:
+          - gnupg
+          - "cuda-nvcc-{{ modelship_cuda_build_version }}"
+          - "cuda-cuobjdump-{{ modelship_cuda_build_version }}"
+          - "libcurand-dev-{{ modelship_cuda_build_version }}"
+        state: present
+        update_cache: true
 
 - name: Install Ray private IP detection helper
   when:
@@ -82,6 +108,7 @@
         creates: "{{ modelship_venv }}"
       environment:
         PATH: "/usr/local/cuda/bin:{{ ansible_env.PATH }}"
+        MSHIP_EXTRA_LOADERS: "{{ modelship_final_env.MSHIP_EXTRA_LOADERS }}"
 
     - name: Install SRC autoscaler library
       when: modelship_head_node

@@ -17,6 +17,8 @@ modelship_env: {}
 modelship_head_node: true
 modelship_do_setup: true
 modelship_max_workers: '6'
+modelship_extra_loaders: vllm
+modelship_cuda_build_version: "13-0"
 modelship_head_node_address: ""
 modelship_autocaler_env_file: "{{ modelship_home }}/modelship.env" # needs to overriden in molecule tests
 modelship_version: ""
