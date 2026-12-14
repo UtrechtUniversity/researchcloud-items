@@ -1,0 +1,12 @@
+---
+galaxy_info:
+  role_name: nvidia_driver
+  author: Utrecht University
+  description: Install and verify the NVIDIA GPU driver
+  license: GPLv3
+  min_ansible_version: "2.9"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble

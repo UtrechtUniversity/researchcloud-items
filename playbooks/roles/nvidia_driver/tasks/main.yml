@@ -1,0 +1,27 @@
+---
+- name: Install NVIDIA GPU driver
+  when:
+    - ansible_distribution == "Ubuntu"
+    - not (nvidia_driver_ready | default(false))
+  block:
+    - name: Install ubuntu-drivers for GPU driver setup
+      ansible.builtin.apt:
+        name: ubuntu-drivers-common
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install recommended driver (server/headless flavour)
+      ansible.builtin.command: ubuntu-drivers install --gpgpu
+
+    - name: Load NVIDIA driver kernel module
+      ansible.builtin.command: modprobe nvidia
+      changed_when: false
+
+    - name: Verify NVIDIA driver is usable
+      ansible.builtin.command: nvidia-smi -L
+      changed_when: false
+
+    - name: Set NVIDIA driver ready fact
+      ansible.builtin.set_fact:
+        nvidia_driver_ready: true

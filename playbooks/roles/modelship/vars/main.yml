@@ -20,4 +20,5 @@ modelship_default_env:
   MSHIP_LOG_TARGET: console # TODO
   MSHIP_HOME: "{{ modelship_home }}/.modelship"
   MSHIP_VARIANT: "{{ modelship_variant }}"
+  MSHIP_EXTRA_LOADERS: "{{ (modelship_variant == 'cuda') | ternary(modelship_extra_loaders, '') }}"
 modelship_final_env: "{{ modelship_default_env | combine(modelship_env) }}"
