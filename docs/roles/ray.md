@@ -63,6 +63,7 @@ Store the token securely (for example, as a ResearchCloud secret) and use the sa
 | `ray_auth_token` | `""` | Optional token used to protect Ray connections. When set, the role stores it in a file accessible only to the `ray` user and configures Ray to use token authentication. Use the same token when connecting clients and workers. |
 | `ray_autoscale` | `false` | Start the head node with Ray's autoscaling configuration. |
 | `ray_autoscale_config` | Not set | Template path for the autoscaling configuration. Required when `ray_autoscale` is `true`. |
+| `ray_replace_provider_worker_setup_commands` | `false` | Keep `worker_setup_commands` from the autoscaling config unchanged after provider bootstrapping instead of appending the provider's default commands. |
 | `ray_public_key` | `""` | Optional SSH public key added to the `ray` user's authorized keys and written to the location expected by the ResearchCloud provider. |
 | `ray_src_token` | `""` | Optional SURF ResearchCloud token. When set, it is exported as `RESEARCH_CLOUD_TOKEN` in the `ray` user's shell configuration for the autoscaler. |
 | `ray_python_version` | `""` | Python version for the virtual environment. Empty uses the system Python available to `uv`. |
