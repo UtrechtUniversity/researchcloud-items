@@ -10,7 +10,7 @@ galaxy_info:
         - noble
 dependencies:
   - role: fact_workspace_info
-    when: fact_workspace_has_gpu is not defined
     vars:
       fact_workspace_info_facts:
+        - storage
         - gpu
