@@ -106,7 +106,7 @@
     ray_src_token: "{{ modelship_src_token | default('') }}"
     ray_auth_token: "{{ modelship_ray_auth_token | default('') }}"
     ray_fail_hard: false
-    ray_setup: true
+    ray_setup: "{{ modelship_do_setup | bool }}"
     ray_service_name: "{{ modelship_service_name }}"
     ray_service_template: templates/modelship.service.j2
     ray_autoscale: true

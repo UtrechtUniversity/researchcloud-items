@@ -50,7 +50,7 @@ For a worker, set `modelship_head_node: false`, configure `modelship_head_node_a
 | `modelship_valkey_disable_memory_deny_write_execute` | `false` | Disable the Valkey systemd `MemoryDenyWriteExecute` restriction. Intended only for containerized test environments where the packaged restriction prevents Valkey from starting. |
 | `modelship_env` | `{}` | Additional Modelship environment values; these override the role's default environment values when keys overlap. |
 | `modelship_head_node` | `true` | Whether this node is the Ray head or a worker. |
-| `modelship_do_setup` | `true` | Run the Modelship installation and bootstrap steps. |
+| `modelship_do_setup` | `true` | Run the Modelship installation and bootstrap steps, and configure/start the Modelship Ray service. Set to `false` when service startup is managed externally. |
 | `modelship_max_workers` | `"6"` | Maximum number of worker nodes in the provider-managed Ray cluster. |
 | `modelship_head_node_address` | `""` | Ray head address to use on a worker node. For the default state-store URI, this must be the head's private IP address or a hostname reachable by workers. The playbook maps its `ray_address` input to this variable. |
 | `modelship_autocaler_env_file` | `{{ modelship_home }}/modelship.env` | Environment file used by the autoscaler service. The variable is spelled `autocaler` in the role. |

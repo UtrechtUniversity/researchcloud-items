@@ -19,7 +19,7 @@ Status: Supported
 
 The playbook installs the `mship` command and bootstraps Modelship in a dedicated `modelship` account. You can configure the playbook to create either a worker node or a head node. For head nodes, the playbook will installs a Ray cluster head and the SURF ResearchCloud Ray provider, which can create worker workspaces as needed.
 
-The Modelship API listens on port 8080. By default, the playbook does not add a reverse proxy. Set `expose_api` to `true` to configure the `nginx_reverse_proxy` role to proxy requests to the API and use SRAM authentication.
+The ModelShip API listens on port 8000. By default, the playbook does not add a reverse proxy. Set `expose_api` to `true` to configure the `nginx_reverse_proxy` role to proxy requests to the API and use SRAM authentication.
 
 The playbook configures the Ray autoscaler on the head. To let it create worker workspaces, provide a ResearchCloud API token and the required provider settings. If you configure a Ray authentication token, use consistent settings for the head and workers. Store all tokens in a ResearchCloud secret or another secure secret store; do not commit secret values to source control. See the [Ray role documentation](../roles/ray.md#autoscaling) for additional information about the underlying Ray autoscaler.
 
@@ -39,7 +39,7 @@ At the moment no models are deployed by default. After the head is working, user
 | `ray_address` | `""` | Head address for workers to connect to. Set this to the head's private IP or a hostname reachable by workers; it is used for Ray and for the workers' default Valkey URI. |
 | `config_path` | `""` | Path to a modelship model config yaml to be used at setup. <Currently not used>. |
 | `src_token` | `""` | SURF ResearchCloud API token for the Ray provider autoscaler. Treat it as a secret. |
-| `do_setup` | `true` | Run the Modelship installation and bootstrap steps. |
+| `do_setup` | `true` | Run the Modelship installation and bootstrap steps, and configure/start the Modelship Ray service. Set to `false` when service startup is managed externally, such as for autoscaler-created workers. |
 | `valkey_enabled` | `true` | Whether to store Modelship state in Valkey (redis). |
 | `version` | `""` | Optional version of `mship` to install. Empty installs the latest available version. |
 | `python_version` | `""` | Optional Python version used to install `mship`. |
