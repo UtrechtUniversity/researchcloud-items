@@ -12,7 +12,7 @@
 
     - name: Get CO info shell
       ansible.builtin.shell:
-        cmd: "source /home/{{ ray_user }}/{{ ray_service_name }}.env && export RESEARCH_CLOUD_TOKEN && {{ ray_venv }}/bin/researchcloud get-current-workspace"
+        cmd: "source /home/{{ ray_user }}/{{ ray_service_name }}.env && export RESEARCH_CLOUD_TOKEN && uv tool run --from {{ ray_researchcloud_sdk }} researchcloud get-current-workspace"
       args:
         executable: /bin/bash
       register: co_info
