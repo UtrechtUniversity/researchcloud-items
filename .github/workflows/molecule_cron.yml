@@ -23,9 +23,9 @@ jobs:
       fail-fast: false
       matrix:
         scenario: # essential playbooks that we want tested
+          - playbook-custom_packages
           - playbook-ibridges
           - playbook-icommands
-          - playbook-python-workbench
           - playbook-asreview_server
           - playbook-jupyterhub
           - playbook-jupyter_rtc
