@@ -10,9 +10,9 @@
         - systemctl is-active head_modelship.service
         - systemctl is-active worker_modelship.service
         - systemctl show head_modelship.service -p ExecStopPost | grep -q 'ray down' # ensure an ExecStopPost is defined, which in production is needed to destroy all worker workspaces on service stop.
-        - systemctl show head_modelship.service -p StandardOutput --value | grep -q '^append:'
-        - systemctl show worker_modelship.service -p StandardOutput --value | grep -q '^append:'
-        - systemctl show modelship_autoscaler.service -p StandardOutput --value | grep -q '^append:'
+        - grep -q '^StandardOutput=append:/var/log/modelship/head_modelship.log$' /etc/systemd/system/head_modelship.service
+        - grep -q '^StandardOutput=append:/var/log/modelship/worker_modelship.log$' /etc/systemd/system/worker_modelship.service
+        - grep -q '^StandardOutput=append:/var/log/modelship/autoscaler.service.log$' /etc/systemd/system/modelship_autoscaler.service
 
     - name: Test dashboard up
       ansible.builtin.uri:
