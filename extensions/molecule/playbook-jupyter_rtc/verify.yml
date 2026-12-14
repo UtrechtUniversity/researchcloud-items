@@ -15,6 +15,7 @@
       register: jupyterhub_login
       retries: 10
       delay: 3
+      until: jupyterhub_login.status == 200
 
     - name: Assert successful login
       ansible.builtin.assert:
