@@ -56,6 +56,7 @@
               #!/bin/bash
               # Managed by Ansible. Shim for running `mship` in the modelship environment.
               source {{ _env_path }}
+              export MSHIP_RAY_AUTH_TOKEN
               {{ _mship_real_bin }} "$@"
 
         - name: Create mship_deploy shim (all users)
