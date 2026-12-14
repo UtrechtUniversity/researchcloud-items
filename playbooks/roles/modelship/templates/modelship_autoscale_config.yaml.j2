@@ -13,7 +13,7 @@ provider:
   default_worker_catalog_item_name: "Modelship Worker"
 
 auth:
-  ssh_user: ray
+  ssh_user: "{{ modelship_user }}"
   ssh_private_key: "{{ ray_created_user.ssh_key_file }}"
   ssh_public_key: "{{ ray_created_user.ssh_key_file }}.pub"
 
