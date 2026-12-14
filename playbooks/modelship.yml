@@ -20,7 +20,7 @@
         uv_force_install: true
     - role: modelship
       vars:
-        modelship_head_node: "{{ head_node | default(true, true) }}"
+        modelship_head_node: "{{ head_node | default(true, true) | bool }}"
         modelship_user: "{{ _username }}"
         modelship_admin_group: "{{ _admin_group }}"
         modelship_head_node_address: "{{ ray_address | default('') }}"
@@ -28,7 +28,7 @@
         modelship_src_token: "{{ src_token | default('') }}"
         modelship_config_path: "{{ config_path | default('') }}"
         modelship_auth_header: REMOTE_USER
-        modelship_do_setup: "{{ do_setup | default(true, true) }}"
+        modelship_do_setup: "{{ do_setup | default(true, true) | bool }}"
         modelship_version: "{{ version | default('') }}"
         modelship_python_version: "{{ python_version | default('') }}"
         modelship_valkey_enabled: "{{ valkey_enabled | default(true, true) }}"
