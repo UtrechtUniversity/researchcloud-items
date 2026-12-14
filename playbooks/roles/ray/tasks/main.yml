@@ -1,4 +1,14 @@
 ---
+- name: Install ubuntu-drivers for GPU driver setup
+  when:
+    - ansible_distribution == "Ubuntu"
+    - fact_workspace_has_gpu
+  ansible.builtin.apt:
+    name: ubuntu-drivers-common
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
 - name: Set Ray temp dir
   when: ansible_facts["mounts"] | selectattr('mount', 'eq', '/mnt/scratch') | list | length > 0
   ansible.builtin.set_fact:
@@ -7,7 +17,7 @@
 - name: Install recommended driver (server/headless flavour)
   ansible.builtin.command: ubuntu-drivers install --gpgpu
   when:
-    - ansible_os_family == "Debian"
+    - ansible_distribution == "Ubuntu"
     - fact_workspace_has_gpu
 
 - name: User provisioning

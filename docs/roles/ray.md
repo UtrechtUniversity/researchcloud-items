@@ -25,6 +25,8 @@ There are three ways to use this role:
 
 The role installs Ray and the SURF ResearchCloud Ray provider in a Python virtual environment owned by the `ray` user. By default, it also creates and starts a systemd service for the selected node type. Configure a head node and its workers with matching connection details so that the workers can reach the head.
 
+On Ubuntu GPU machines, the role installs `ubuntu-drivers-common` and uses `ubuntu-drivers` to install the recommended headless GPU driver.
+
 For clusters using the SURF ResearchCloud autoscaler, enable `ray_autoscale` on the head and provide an autoscaling configuration. Configure any required SSH key and ResearchCloud token as described below.
 
 ### Example usage
