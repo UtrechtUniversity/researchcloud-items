@@ -9,8 +9,16 @@
   gather_facts: true
   vars:
     _uu_provisioning_epiphany: "{{ uu_provisioning_epiphany | default(false, true) | bool }}"
+    _uu_provisioning_ibridges: "{{ uu_provisioning_ibridges | default(false, true) | bool }}"
+    _uu_provisioning_icommands: "{{ uu_provisioning_icommands | default(uu_provisioning_commands | default(false, true), true) | bool }}"
   roles:
     - role: uu_generic
+    - role: ibridges
+      when: _uu_provisioning_ibridges
+    - role: irods_icommands
+      when: _uu_provisioning_icommands
+    - role: irods_skel
+      when: _uu_provisioning_ibridges or _uu_provisioning_icommands
     - role: security_updates
       when: uu_provisioning_security | default(true, true) | bool
       vars:

@@ -10,6 +10,9 @@ This playbook provides a way to perform tasks that should be executed on all UU 
 ## Description
 
 - *Optional*. Installs the latest [security updates](../roles/security_updates.md) on workspace creation.
+- *Optional*. Installs [iBridges](../roles/ibridges.md).
+- *Optional*. Installs [iRODS iCommands](../roles/irods_icommands.md).
+- *Optional*. Installs the [iRODS skeleton](../roles/irods_skel.md) when iBridges or iCommands is enabled.
 - Runs the [uu_generic role](../roles/uu_generic.md):
   * places documentation and contact links on the workspace
   * installs generic applications
@@ -19,6 +22,9 @@ This playbook provides a way to perform tasks that should be executed on all UU 
 
 - `uu_provisioning_security`. Boolean. Whether to install automatic security updates on workspace creation. Default: `false` (this is currently already done by SURF components).
 - `uu_provisioning_co_admin_sudo`. Boolean. Whether group `src_co_admin` should get passwordless `sudo` rights (see above).
+- `uu_provisioning_ibridges`. Boolean. Whether to install iBridges. Default: `false`.
+- `uu_provisioning_icommands`. Boolean. Whether to install iRODS iCommands. Default: `false`.
+- `uu_provisioning_commands`. Compatibility alias for `uu_provisioning_icommands`. Default: `false`. If both variables are set, `uu_provisioning_icommands` takes precedence.
 
 ## See also
 
