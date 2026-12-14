@@ -97,3 +97,14 @@
       with_items:
         - '--python [0-9]+\.[0-9]+\.[0-9]+'
         - 'mship==[0-9]+\.[0-9]+\.[0-9]+'
+
+    - name: Autoscaler config resolves the default worker state store from the Ray head address
+      ansible.builtin.command:
+        cmd: grep -c 'RAY_HEAD_IP' /home/modelship/ray_bootstrap_config.yaml
+      register: modelship_autoscaler_head_ip_references
+      changed_when: false
+
+    - name: Verify state store is resolved during worker setup and startup
+      ansible.builtin.assert:
+        that:
+          - modelship_autoscaler_head_ip_references.stdout == "2"

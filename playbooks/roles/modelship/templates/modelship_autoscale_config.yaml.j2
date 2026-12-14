@@ -39,9 +39,9 @@ initialization_commands: []
 worker_setup_commands:
   - if which nvidia-smi &>/dev/null; then MSHIP_VARIANT=cuda; else MSHIP_VARIANT=cpu; fi; echo 'export MSHIP_VARIANT=$MSHIP_VARIANT' >> .bashrc
   - source modelship.env && uv tool install --python ###MSHIP_INSTALLED_PYTHON_VERSION### mship==###MSHIP_INSTALLED_VERSION###
-  - uv tool run mship bootstrap
+  - source modelship.env && if [ "$MSHIP_STATE_STORE" = "redis://127.0.0.1:6379/0" ]; then export MSHIP_STATE_STORE="redis://${RAY_HEAD_IP:?RAY_HEAD_IP is not set}:6379/0"; fi && uv tool run mship bootstrap
 worker_start_ray_commands:
-  - source modelship.env && .local/bin/mship join
+  - source modelship.env && if [ "$MSHIP_STATE_STORE" = "redis://127.0.0.1:6379/0" ]; then export MSHIP_STATE_STORE="redis://${RAY_HEAD_IP:?RAY_HEAD_IP is not set}:6379/0"; fi && .local/bin/mship join
 head_setup_commands: []
 file_mounts: {}
 cluster_synced_files: []
