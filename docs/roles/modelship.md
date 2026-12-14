@@ -57,6 +57,7 @@ For a worker, set `modelship_head_node: false`, configure `modelship_head_node_a
 | `modelship_autocaler_env_file` | `{{ modelship_home }}/modelship.env` | Environment file used by the autoscaler service. The variable is spelled `autocaler` in the role. |
 | `modelship_version` | `""` | Optional `mship` version to install. Empty installs the latest available version. |
 | `modelship_python_version` | `""` | Optional Python version used to install `mship`. |
+| `modelship_public_key` | `""` | Public SSH key to use to login to the node. |
 
 The role computes `modelship_variant` and `modelship_venv` from the node type and GPU availability. For the other available Ray and provider settings, see the [Ray role variables](./ray.md#variables).
 

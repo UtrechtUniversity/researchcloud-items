@@ -44,6 +44,7 @@ At the moment no models are deployed by default. After the head is working, user
 | `version` | `""` | Optional version of `mship` to install. Empty installs the latest available version. |
 | `python_version` | `""` | Optional Python version used to install `mship`. |
 | `modelship_max_workers` | `"6"` | Maximum number of worker nodes in the provider-managed Ray cluster. |
+| `public_key` | `""` | Public SSH key to use to login to the node. |
 
 ## See also
 

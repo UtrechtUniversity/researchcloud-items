@@ -21,3 +21,4 @@ modelship_head_node_address: ""
 modelship_autocaler_env_file: "{{ modelship_home }}/modelship.env" # needs to overriden in molecule tests
 modelship_version: ""
 modelship_python_version: ""
+modelship_public_key: ""

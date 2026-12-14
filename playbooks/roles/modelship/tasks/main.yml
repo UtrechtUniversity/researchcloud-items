@@ -114,6 +114,7 @@
     ray_autoscale_config: "templates/modelship_autoscale_config.yaml.j2"
     ray_src_max_workers: "{{ modelship_max_workers }}"
     ray_python_version: "{{ modelship_python_version }}"
+    ray_public_key: "{{ modelship_public_key }}"
 
 - name: Replace version placeholders in autoscaler config
   when:
