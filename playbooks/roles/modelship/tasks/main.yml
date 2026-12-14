@@ -30,27 +30,11 @@
     valkey_password: "{{ modelship_redis_password }}"
     valkey_disable_memory_deny_write_execute: "{{ modelship_valkey_disable_memory_deny_write_execute }}"
 
-- name: Include role Ray and install mship
-  ansible.builtin.include_role:
-    name: ray
-  vars:
-    ray_user: "{{ modelship_user }}"
-    ray_head_node: "{{ modelship_head_node }}"
-    ray_head_node_address: "{{ modelship_head_node_address }}"
-    ray_head_node_port: "6380"
-    ray_env: "{{ modelship_final_env }}"
-    ray_venv: "{{ modelship_venv }}"
-    ray_create_venv: false
-    ray_src_token: "{{ modelship_src_token | default('') }}"
-    ray_auth_token: "{{ modelship_ray_auth_token | default('') }}"
-    ray_fail_hard: false
-    ray_setup: true
-    ray_service_name: "{{ modelship_service_name }}"
-    ray_service_template: templates/modelship.service.j2
-    ray_autoscale: true
-    ray_autoscale_config: "templates/modelship_autoscale_config.yaml.j2"
-    ray_src_max_workers: "{{ modelship_max_workers }}"
-    ray_python_version: "{{ modelship_python_version }}"
+- name: Create Modelship user before bootstrapping
+  ansible.builtin.user:
+    name: "{{ modelship_user }}"
+    state: present
+    shell: /bin/bash
 
 - name: Bootstrap
   when: modelship_do_setup
@@ -107,6 +91,28 @@
         path: "/home/{{ modelship_user }}/.bashrc"
         line: 'export PATH="{{ modelship_venv }}/bin/:$PATH"'
         state: present
+
+- name: Include role Ray and install mship
+  ansible.builtin.include_role:
+    name: ray
+  vars:
+    ray_user: "{{ modelship_user }}"
+    ray_head_node: "{{ modelship_head_node }}"
+    ray_head_node_address: "{{ modelship_head_node_address }}"
+    ray_head_node_port: "6380"
+    ray_env: "{{ modelship_final_env }}"
+    ray_venv: "{{ modelship_venv }}"
+    ray_create_venv: false
+    ray_src_token: "{{ modelship_src_token | default('') }}"
+    ray_auth_token: "{{ modelship_ray_auth_token | default('') }}"
+    ray_fail_hard: false
+    ray_setup: true
+    ray_service_name: "{{ modelship_service_name }}"
+    ray_service_template: templates/modelship.service.j2
+    ray_autoscale: true
+    ray_autoscale_config: "templates/modelship_autoscale_config.yaml.j2"
+    ray_src_max_workers: "{{ modelship_max_workers }}"
+    ray_python_version: "{{ modelship_python_version }}"
 
 - name: Replace version placeholders in autoscaler config
   when:
