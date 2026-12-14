@@ -32,7 +32,7 @@ Be aware that components on ResearchCloud are run ansible-in-ansible: Ansible on
 
 ### Testing and development flow
 
-- Locally, use `.venv` if it exists; otherwise ask the user for venv. On GitHub, create a venv yourself. Use the requirements file in `molecule/ext/molecule-src/requirements.txt` to install dependencies.
+- Locally, use `.venv` if it exists; otherwise ask the user for venv. On GitHub, create a venv yourself. Use the requirements file in `extensions/molecule/ext/molecule-src/requirements.txt` to install dependencies.
 - Read [TESTING.md](./TESTING.md) for general understanding of testing. However, settings below for 'Roles' and 'Playbooks' override instructions from that document.
 
 #### Roles
