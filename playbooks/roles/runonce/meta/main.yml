@@ -1,4 +1,7 @@
 ---
 dependencies:
   - fact_regular_users
-  - fact_workspace_info
+  - role: fact_workspace_info
+    vars:
+      fact_workspace_info_facts:
+        - desktop
