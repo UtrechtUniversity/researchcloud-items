@@ -52,14 +52,11 @@ Test/development flow:
 
 
 #### Playbooks
-
-OVERRIDES INSTRUCTIONS FROM TESTING.MD WHEN THERE IS A CONFLICT
-
 Playbook tests are located in the root `extensions/molecule/` directory. See "Playbook tests" in `TESTING.md`.
 When creating a new playbook, also create a molecule scenario for it.
 When developing on existing playbooks or roles, use their molecule scenarios.
 
-Test/development flow:
+Test/development flow -- OVERRIDES INSTRUCTIONS FROM TESTING.MD WHEN THERE IS A CONFLICT:
 
 1. first run the linter
 2. use `molecule create` to create a container
