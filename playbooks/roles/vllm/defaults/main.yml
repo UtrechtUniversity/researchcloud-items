@@ -32,3 +32,4 @@ vllm_gpu_extra_args: >-
   --speculative-config '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true}'
 vllm_gpu_environment:
   VLLM_USE_RUST_FRONTEND: "1"
+vllm_nvidia_container_toolkit_package: nvidia-container-toolkit

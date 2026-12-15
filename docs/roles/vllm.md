@@ -9,6 +9,8 @@ This role runs [vLLM](https://docs.vllm.ai/) from the official Docker image as a
 
 * Debian-based system with Docker installed by the preceding Docker component
 * A model supported by vLLM
+* On GPU workspaces, the NVIDIA Container Toolkit must be available from the
+  configured package repositories
 
 ## Variables
 

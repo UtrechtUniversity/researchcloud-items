@@ -29,6 +29,56 @@
     fail_msg: "The effective vLLM model and image must be set when vllm_enabled is true."
   when: vllm_enabled | bool
 
+- name: Install NVIDIA Container Toolkit
+  become: true
+  ansible.builtin.apt:
+    name: "{{ vllm_nvidia_container_toolkit_package }}"
+    state: present
+    update_cache: true
+  when:
+    - vllm_enabled | bool
+    - fact_workspace_has_gpu
+
+- name: Check Docker daemon configuration
+  become: true
+  ansible.builtin.stat:
+    path: /etc/docker/daemon.json
+    checksum_algorithm: sha1
+  register: vllm_docker_config_before
+  when:
+    - vllm_enabled | bool
+    - fact_workspace_has_gpu
+
+- name: Configure NVIDIA runtime for Docker
+  become: true
+  ansible.builtin.command:
+    cmd: nvidia-ctk runtime configure --runtime=docker
+  changed_when: false
+  when:
+    - vllm_enabled | bool
+    - fact_workspace_has_gpu
+
+- name: Check Docker daemon configuration after NVIDIA runtime setup
+  become: true
+  ansible.builtin.stat:
+    path: /etc/docker/daemon.json
+    checksum_algorithm: sha1
+  register: vllm_docker_config_after
+  when:
+    - vllm_enabled | bool
+    - fact_workspace_has_gpu
+
+- name: Restart Docker after NVIDIA runtime setup
+  become: true
+  ansible.builtin.systemd:
+    name: docker
+    state: restarted
+  when:
+    - vllm_enabled | bool
+    - fact_workspace_has_gpu
+    - vllm_docker_config_before.stat.checksum | default('')
+      != vllm_docker_config_after.stat.checksum | default('')
+
 - name: Check for an existing vLLM systemd service
   become: true
   ansible.builtin.stat:

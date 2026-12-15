@@ -9,6 +9,8 @@ This playbook runs [vLLM](https://docs.vllm.ai/) from a Docker image as an OpenA
 
 * Debian-based system with rootful Docker installed by the preceding Docker component
 * A model supported by vLLM
+* On GPU workspaces, the NVIDIA Container Toolkit must be available from the
+  configured package repositories
 
 ## Description
 
