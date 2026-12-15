@@ -17,3 +17,25 @@
           - 404
       retries: 10
       delay: 1
+
+    - name: Test localhost API proxy responds
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:8080/"
+        status_code:
+          - 200
+          - 404
+      retries: 10
+      delay: 1
+
+    - name: Check localhost API proxy is not listening on network interfaces
+      ansible.builtin.command:
+        cmd: ss -ntl
+      register: modelship_listening_sockets
+      changed_when: false
+
+    - name: Assert API proxy listens only on localhost
+      ansible.builtin.assert:
+        that:
+          - "'127.0.0.1:8080' in modelship_listening_sockets.stdout"
+          - "'0.0.0.0:8080' not in modelship_listening_sockets.stdout"
+          - "'[::]:8080' not in modelship_listening_sockets.stdout"

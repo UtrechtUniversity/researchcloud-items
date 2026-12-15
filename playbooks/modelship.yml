@@ -37,13 +37,26 @@
     - role: nginx_reverse_proxy
       when: expose_api | default(false, true) | bool
       vars:
-        nginx_reverse_proxy_debug: "{{ 'molecule-notest' in ansible_skip_facts | ternary(true, false) }}"
+        nginx_reverse_proxy_debug: "{{ 'molecule-notest' in ansible_skip_tags }}"
         nginx_reverse_proxy_locations:
           - name: modelship # testing using the Galaxy component Nginx config
             location: "{{ base_path | default('/', true) }}"
             proxy_pass: http://localhost:8000
             auth: sram
   tasks:
+    - name: Gather services for optional localhost API proxy
+      ansible.builtin.service_facts:
+
+    - name: Configure localhost-only Modelship API proxy
+      when: "'nginx.service' in ansible_facts.services"
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/templates/modelship_local_nginx.conf.j2"
+        dest: /etc/nginx/conf.d/modelship-local.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart nginx service
+
     - name: Allow configured group to use modelship command
       when: (_admin_group | length) > 0
       block:
@@ -80,3 +93,9 @@
             nopassword: true
             commands:
               - "{{ _mship_real_bin }} deploy"
+  handlers:
+    - name: Restart nginx service
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+      tags: molecule-idempotence-notest

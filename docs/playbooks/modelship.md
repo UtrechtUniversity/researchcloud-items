@@ -13,13 +13,12 @@ Status: Supported
 
 - SURF ResearchCloud workspace running Ubuntu 24.04 (Noble)
 - `uv` available on the workspace
-- The SRC Nginx environment when `expose_api` is enabled
 
 ## Description
 
 The playbook installs the `mship` command and bootstraps Modelship in a dedicated `modelship` account. You can configure the playbook to create either a worker node or a head node. For head nodes, the playbook will installs a Ray cluster head and the SURF ResearchCloud Ray provider, which can create worker workspaces as needed.
 
-The ModelShip API listens on port 8000. By default, the playbook does not add a reverse proxy. Set `expose_api` to `true` to configure the `nginx_reverse_proxy` role to proxy requests to the API and use SRAM authentication.
+The ModelShip API listens on port 8000. When Nginx is installed, the playbook adds an unauthenticated reverse proxy at `http://127.0.0.1:8080`, bound to localhost so it is not reachable over the network. Set `expose_api` to `true` to additionally configure the `nginx_reverse_proxy` role to expose the API through SRC Nginx with SRAM authentication; this requires the SRC Nginx component.
 
 The playbook configures the Ray autoscaler on the head. To let it create worker workspaces, provide a ResearchCloud API token and the required provider settings. If you configure a Ray authentication token, use consistent settings for the head and workers. Store all tokens in a ResearchCloud secret or another secure secret store; do not commit secret values to source control. See the [Ray role documentation](../roles/ray.md#autoscaling) for additional information about the underlying Ray autoscaler.
 
