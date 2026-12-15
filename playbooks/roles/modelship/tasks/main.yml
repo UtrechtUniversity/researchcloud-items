@@ -87,20 +87,28 @@
           {% endif %}
         creates: "{{ modelship_home }}/.local/bin/mship"
 
-    - name: Get mship version info
+    - name: Find uv tool directory
       when: modelship_head_node
       ansible.builtin.command:
-        cmd: uv -v pip show mship
+        cmd: uv tool dir
+      register: modelship_tool_dir
+      changed_when: false
+
+    - name: Get installed mship versions
+      when: modelship_head_node
+      ansible.builtin.command:
+        argv:
+          - "{{ modelship_tool_dir.stdout | trim }}/mship/bin/python"
+          - -c
+          - "import importlib.metadata, platform; print(platform.python_version()); print(importlib.metadata.version('mship'))"
       register: modelship_info
       changed_when: false
-      environment:
-        VIRTUAL_ENV: "{{ modelship_home }}/.local/share/uv/tools/mship"
 
     - name: Set installed mship versions
       when: modelship_head_node
       ansible.builtin.set_fact:
-        modelship_installed_version: "{{ modelship_info.stdout | regex_search('Version: (\\d+\\.\\d+(\\.\\d+)?)', '\\1') | first }}"
-        modelship_installed_python_version: "{{ modelship_info.stderr | regex_search('Using Python (\\d+\\.\\d+(\\.\\d+)?)', '\\1') | first }}"
+        modelship_installed_python_version: "{{ modelship_info.stdout_lines[0] }}"
+        modelship_installed_version: "{{ modelship_info.stdout_lines[1] }}"
 
     - name: Bootstrap mship and create venv
       ansible.builtin.command:
