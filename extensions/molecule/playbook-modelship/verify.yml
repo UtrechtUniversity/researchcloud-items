@@ -27,6 +27,72 @@
       retries: 10
       delay: 1
 
+    - name: Test SRAM-protected Scalar UI route through Nginx
+      ansible.builtin.uri:
+        url: "http://127.0.0.1/modelship-ui"
+        status_code: 200
+        return_content: true
+      retries: 10
+      delay: 1
+      register: modelship_scalar_ui_response
+
+    - name: Assert Scalar page is served by Nginx
+      ansible.builtin.assert:
+        that:
+          - "'<scalar-api-reference' in modelship_scalar_ui_response.content"
+
+    - name: Test Modelship OpenAPI route through Nginx
+      ansible.builtin.uri:
+        url: "http://127.0.0.1/modelship/openapi.json"
+        status_code:
+          - 200
+          - 404
+      retries: 10
+      delay: 1
+      register: modelship_openapi_response
+
+    - name: Assert Modelship answered when no model gateway is deployed
+      when: modelship_openapi_response.status == 404
+      ansible.builtin.assert:
+        that:
+          - modelship_openapi_response.x_request_id is defined
+
+    - name: Read generated Scalar API proxy configuration
+      ansible.builtin.slurp:
+        src: /etc/nginx/app-location-conf.d/{{ item }}
+      loop:
+        - modelship-ui.conf
+        - modelship-ui-slash.conf
+        - modelship-api.conf
+      register: modelship_scalar_configs
+
+    - name: Assert Scalar UI and API routes require SRAM authentication
+      ansible.builtin.assert:
+        that:
+          - "'auth_request /validate;' in (item.content | b64decode)"
+          - "'proxy_set_header REMOTE_USER $username;' in (item.content | b64decode)"
+      loop: "{{ modelship_scalar_configs.results }}"
+      loop_control:
+        label: "{{ item.source | basename }}"
+
+    - name: Assert Modelship API route proxies its gateway path
+      ansible.builtin.assert:
+        that:
+          - "'location /modelship/ {' in (modelship_scalar_configs.results[2].content | b64decode)"
+          - "'proxy_pass http://localhost:8000;' in (modelship_scalar_configs.results[2].content | b64decode)"
+
+    - name: Read installed Scalar API reference page
+      ansible.builtin.slurp:
+        src: /etc/nginx/modelship-scalar.html
+      register: modelship_scalar_page
+
+    - name: Assert Scalar uses the authenticated same-origin OpenAPI document
+      ansible.builtin.assert:
+        that:
+          - "'@scalar/api-reference@1.88.0/dist/browser/standalone.js' in (modelship_scalar_page.content | b64decode)"
+          - "'data-url=\"/modelship/openapi.json\"' in (modelship_scalar_page.content | b64decode)"
+          - "'integrity=\"sha384-EqxZbpc6fWzLoOtNJjm24j61zNQ6Rx5036TDFn84mI+ScgpUOYBghjuYMGddOviy\"' in (modelship_scalar_page.content | b64decode)"
+
     - name: Check localhost API proxy is not listening on network interfaces
       ansible.builtin.command:
         cmd: ss -ntl

@@ -34,28 +34,78 @@
         modelship_valkey_enabled: "{{ valkey_enabled | default(true) | bool }}"
         modelship_valkey_disable_memory_deny_write_execute: "{{ 'molecule-notest' in ansible_skip_tags }}"
         modelship_public_key: "{{ public_key | default('') }}"
-    - role: nginx_reverse_proxy
-      when: expose_api | default(false, true) | bool
-      vars:
-        nginx_reverse_proxy_debug: "{{ 'molecule-notest' in ansible_skip_tags }}"
-        nginx_reverse_proxy_locations:
-          - name: modelship # testing using the Galaxy component Nginx config
-            location: "{{ base_path | default('/', true) }}"
-            proxy_pass: http://localhost:8000
-            auth: sram
   tasks:
     - name: Gather services for optional localhost API proxy
       ansible.builtin.service_facts:
 
+    - name: Require Nginx when public API exposure is enabled
+      when:
+        - expose_api | default(false, true) | bool
+        - "'nginx.service' not in ansible_facts.services"
+      ansible.builtin.fail:
+        msg: "The SRC Nginx component is required for SRAM-protected API exposure."
+
     - name: Configure localhost-only Modelship API proxy
       when: "'nginx.service' in ansible_facts.services"
       ansible.builtin.template:
-        src: "{{ playbook_dir }}/templates/modelship_local_nginx.conf.j2"
+        src: "{{ playbook_dir }}/templates/modelship/modelship_local_nginx.conf.j2"
         dest: /etc/nginx/conf.d/modelship-local.conf
         owner: root
         group: root
         mode: "0644"
       notify: Restart nginx service
+
+    - name: Install Scalar API reference page
+      when: "'nginx.service' in ansible_facts.services"
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/templates/modelship/modelship_scalar.html.j2"
+        dest: /etc/nginx/modelship-scalar.html
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart nginx service
+
+    - name: Configure SRAM-protected Modelship UI and API routes
+      when: "'nginx.service' in ansible_facts.services"
+      ansible.builtin.include_role:
+        name: nginx_reverse_proxy
+      vars:
+        nginx_reverse_proxy_debug: "{{ 'molecule-notest' in ansible_skip_tags }}"
+        nginx_reverse_proxy_locations: >-
+          {{
+            [
+              {
+                'name': 'modelship-ui',
+                'location': '= /modelship-ui',
+                'alias': '/etc/nginx/modelship-scalar.html',
+                'default_type': 'text/html',
+                'auth': 'sram'
+              },
+              {
+                'name': 'modelship-ui-slash',
+                'location': '= /modelship-ui/',
+                'alias': '/etc/nginx/modelship-scalar.html',
+                'default_type': 'text/html',
+                'auth': 'sram'
+              },
+              {
+                'name': 'modelship-api',
+                'location': '/modelship/',
+                'proxy_pass': 'http://localhost:8000',
+                'auth': 'sram'
+              }
+            ] +
+            (
+              [
+                {
+                  'name': 'modelship',
+                  'location': base_path | default('/', true),
+                  'proxy_pass': 'http://localhost:8000',
+                  'auth': 'sram'
+                }
+              ] if (expose_api | default(false, true) | bool) else []
+            )
+          }}
 
     - name: Allow configured group to use modelship command
       when: (_admin_group | length) > 0
