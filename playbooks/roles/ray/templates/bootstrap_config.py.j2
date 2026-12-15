@@ -12,12 +12,12 @@ config_path = "/home/{{ ray_user }}/ray_bootstrap_config.yaml"
 config = yaml.safe_load(open(config_path).read())
 {% if ray_replace_provider_worker_commands | bool %}
 worker_setup_commands = config.get("worker_setup_commands", [])
-worker_start_commands = config.get("worker_start_commands", [])
+worker_start_commands = config.get("worker_start_ray_commands", [])
 {% endif %}
 config = _bootstrap_config(config, True)
 {% if ray_replace_provider_worker_commands | bool %}
 config["worker_setup_commands"] = worker_setup_commands
-config["worker_start_commands"] = worker_start_commands
+config["worker_start_ray_commands"] = worker_start_commands
 {% endif %}
 
 with open(config_path, "wt") as f:
