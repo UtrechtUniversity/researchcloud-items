@@ -154,7 +154,7 @@
     ray_service_template: templates/modelship.service.j2
     ray_autoscale: true
     ray_autoscale_config: "templates/modelship_autoscale_config.yaml.j2"
-    ray_replace_provider_worker_setup_commands: true
+    ray_replace_provider_worker_commands: true
     ray_src_max_workers: "{{ modelship_max_workers }}"
     ray_python_version: "{{ modelship_python_version }}"
     ray_public_key: "{{ modelship_public_key }}"

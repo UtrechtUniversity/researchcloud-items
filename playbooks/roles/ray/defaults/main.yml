@@ -20,7 +20,7 @@ ray_create_venv: true
 ray_setup: true # create and start ray systemd service.
 ray_autoscale: false # start head node with --autoscaling-config, place autoscale config. Mimics a head node that would be started with `ray up`.
 ray_autoscale_config: "ray_bootstrap_config.yaml.j2" # path to the autoscale config file.
-ray_replace_provider_worker_setup_commands: false
+ray_replace_provider_worker_commands: false
 ray_auth_token: "" # token to protect the ray cluster with.
 ray_service_prefix: "" # will be added to service name, allows running multiple ray services on one node.
 ray_journald_enabled: true
