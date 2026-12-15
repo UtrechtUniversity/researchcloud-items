@@ -13,6 +13,9 @@
         - grep -q '^StandardOutput=append:/var/log/modelship/head_modelship.log$' /etc/systemd/system/head_modelship.service
         - grep -q '^StandardOutput=append:/var/log/modelship/worker_modelship.log$' /etc/systemd/system/worker_modelship.service
         - grep -q '^StandardOutput=append:/var/log/modelship/autoscaler.service.log$' /etc/systemd/system/modelship_autoscaler.service
+        - grep -q -- '--logs-dir=/var/log/modelship/autoscaler' /etc/systemd/system/modelship_autoscaler.service
+        - grep -q -- '--logging-rotate-bytes=10485760' /etc/systemd/system/modelship_autoscaler.service
+        - grep -q -- '--logging-rotate-backup-count=2' /etc/systemd/system/modelship_autoscaler.service
 
     - name: Test dashboard up
       ansible.builtin.uri:
