@@ -14,7 +14,7 @@ Installs Modelship and configures it to run on a Ray cluster. The role supports 
 
 The role installs `mship` for the configured user (`modelship` by default), bootstraps a Modelship virtual environment, and configures Ray through the [Ray role](./ray.md). On a head node, it also installs the SURF ResearchCloud Ray provider and configures a separate autoscaler systemd service. On a worker node, Modelship joins the configured Ray head.
 
-In production, Modelship and autoscaler output is sent to journald. Each service is limited to 100 log messages per 30 seconds to prevent excessive journal growth, and Ray logs are directed to standard error. Journald is enabled by default through `modelship_journald_enabled`. Disable it only in environments where journald is unavailable; the role then writes service and autoscaler logs under `/var/log/modelship` and enables log rotation.
+In production, Modelship and autoscaler output is sent to journald. Each service is limited to 100 log messages per 30 seconds to prevent excessive journal growth, and Ray logs are directed to standard error. The Ray autoscaler also requires an internal log directory; production uses a runtime directory and rotates its log at 10 MiB with two backups. Journald is enabled by default through `modelship_journald_enabled`. Disable it only in environments where journald is unavailable; the role then writes service and autoscaler logs under `/var/log/modelship` and enables log rotation.
 
 The role derives the Modelship variant from the node type and GPU availability: head nodes use the `thin` variant, while workers use `cuda` when a GPU is detected and `cpu` otherwise.
 

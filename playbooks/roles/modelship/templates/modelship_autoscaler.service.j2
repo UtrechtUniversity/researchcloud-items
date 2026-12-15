@@ -14,9 +14,14 @@ Environment="PATH={{ modelship_venv }}/bin:/usr/local/sbin:/usr/local/bin:/usr/s
 ExecStartPre={{ modelship_home }}/.modelship/envs/{{ modelship_variant }}/.venv/bin/ray status --address=${RAY_ADDRESS}
 ExecStart={{ modelship_home }}/.modelship/envs/{{ modelship_variant }}/.venv/bin/python -m ray.autoscaler._private.monitor \
     --gcs-address=${RAY_ADDRESS} \
-    --autoscaling-config={{ modelship_home }}/ray_bootstrap_config.yaml{% if not modelship_journald_enabled | bool %} \
-    --logs-dir=/var/log/modelship/autoscaler
+    --autoscaling-config={{ modelship_home }}/ray_bootstrap_config.yaml \
+{% if modelship_journald_enabled | bool %}
+    --logs-dir=/run/modelship-autoscaler \
+{% else %}
+    --logs-dir=/var/log/modelship/autoscaler \
 {% endif %}
+    --logging-rotate-bytes=10485760 \
+    --logging-rotate-backup-count=2
 
 Restart=on-failure
 RestartSec=10
@@ -33,6 +38,8 @@ ProtectSystem=full
 Environment=RAY_LOG_TO_STDERR=1
 LogRateLimitIntervalSec=30s
 LogRateLimitBurst=100
+RuntimeDirectory=modelship-autoscaler
+RuntimeDirectoryMode=0750
 {% else %}
 LogsDirectory=modelship/autoscaler
 LogsDirectoryMode=0750
