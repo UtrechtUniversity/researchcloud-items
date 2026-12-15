@@ -168,9 +168,9 @@
     regexp: "{{ item.regexp }}"
     replace: "{{ item.replace }}"
   with_items:
-    - regexp: '###MSHIP_INSTALLED_PYTHON_VERSION###'
+    - regexp: 'MSHIP_INSTALLED_PYTHON_VERSION'
       replace: "{{ modelship_installed_python_version }}"
-    - regexp: '###MSHIP_INSTALLED_VERSION###'
+    - regexp: 'MSHIP_INSTALLED_VERSION'
       replace: "{{ modelship_installed_version }}"
 
 - name: Add separate service for SRC autoscaler
