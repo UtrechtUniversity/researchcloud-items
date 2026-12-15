@@ -9,7 +9,7 @@ driver:
         username: ${DOCKER_USER-""}
         password: ${DOCKER_PW-""}
 platforms:
-  - name: workspace-src-ubuntu_noble
-    image: ghcr.io/utrechtuniversity/src-test-workspace:ubuntu_noble
+  - name: workspace-src-ubuntu_noble-nginx
+    image: ghcr.io/utrechtuniversity/src-test-workspace:ubuntu_noble-nginx
     command: /sbin/init
     <<: *image_settings

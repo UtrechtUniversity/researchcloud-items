@@ -12,3 +12,20 @@
         name:
           - iproute2
         state: present
+
+    - name: Mock SRC Nginx authentication endpoints
+      ansible.builtin.copy:
+        dest: /etc/nginx/app-location-conf.d/authentication.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          location @custom_401 {
+            return 401;
+          }
+          location = /oauth2_callback {
+            return 200;
+          }
+          location = /validate {
+            return 401;
+          }
