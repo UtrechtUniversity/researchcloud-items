@@ -36,7 +36,7 @@ workspace type to a specified community/collaboration.
 
 ## Components
 
-Components are effectively installation scripts/recipes defined in ResearchCloud by reference to an online repository and path to a script in that repository, as wel as parameters tha are passed on to these scripts with default values. Components can use different types of installation scripts (Ansible, Docker Compose, Powershell). This repository only contains Ansible components.
+Components are effectively installation scripts/recipes defined in ResearchCloud by reference to an online repository and path to a script in that repository, as wel as parameters thta are passed on to these scripts with default values. Components can use different types of installation scripts (Ansible, Docker Compose, Powershell). This repository only contains Ansible components.
 
 Components can target different operating system. Our default target is Ubuntu.
 
@@ -44,7 +44,7 @@ Components can target different operating system. Our default target is Ubuntu.
 
 Preferably install sensitive software in a way that allows the OS to update it (using OS package manager). 
 
-Keep in mind the general security guidelines outlined above.
+When installing externally managed software, keep in mind supply chain issues. Prefer keeping track of versions in e.g. a `requirements.txt` file in this repo, which can be tracked by `dependabot`. See the current `dependabot` config for how this is configured for roles/playbooks.
 
 ### Functionality Scope
 
