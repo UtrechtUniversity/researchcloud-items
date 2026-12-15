@@ -27,5 +27,5 @@
             return 200;
           }
           location = /validate {
-            return 401;
+            return 204;
           }
