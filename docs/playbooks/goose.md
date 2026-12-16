@@ -2,7 +2,7 @@
 [back to index](../index.md#Playbooks)
 
 ## Summary
-This playbook installs [goose](https://goose-docs.ai/), an open source AI agent. It uses SURF's AI hub when configured and otherwise connects to a local vLLM server.
+This playbook installs [goose](https://goose-docs.ai/), an open source AI agent. It uses SURF's AI hub when configured, vLLM on GPU workspaces, and Ollama on CPU workspaces.
 
 ## Requires
 
@@ -18,19 +18,21 @@ The playbook:
 - Installs goose
 - Installs goose desktop for desktop workspaces
 - Uses a component secret in Research Cloud to establish the optional AI hub connection
-- Configures Goose to use vLLM when the AI hub is unavailable or disabled
+- Configures Goose to use vLLM on GPU workspaces or Ollama on CPU workspaces when the AI hub is unavailable or disabled
 
 ## Variables
 
 - `WILLMA_API_KEY`: AI hub API key
 - `goose_use_willma`: explicitly enable or disable the AI hub provider
 - `goose_vllm_model`: model exposed by a separately installed vLLM server; defaults to `vllm_model` when that variable is supplied
+- `goose_ollama_model`: model exposed by Ollama; defaults to the `model` parameter used by `ollama.yml`
 
 ## See also
 
 - role [jupyterhub](../roles/jupyterhub.md)
 - playbook [jupyter-ai](jupyter-ai.md)
-- playbook [vllm](vllm.md)
+- playbook [ollama](https://github.com/UtrechtUniversity/src-component-openwebui)
+- playbook [vllm](vllm.md), for GPU workspaces
 
 ## History
 2026 Written by Jelle Treep (Utrecht University)

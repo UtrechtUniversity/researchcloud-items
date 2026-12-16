@@ -3,7 +3,7 @@
 
 ## Summary
 
-This role installs [goose](https://goose-docs.ai/), an open source AI agent, and configures it to use either SURF's AI hub or a local vLLM endpoint.
+This role installs [goose](https://goose-docs.ai/), an open source AI agent, and configures it to use SURF's AI hub, vLLM on GPU workspaces, or Ollama on CPU workspaces.
 
 ## Requires
 
@@ -19,7 +19,7 @@ The role:
 - Installs goose
 - Installs goose desktop for desktop workspaces
 - Uses a component secret in Research Cloud to establish the optional AI hub connection
-- Falls back to a vLLM provider when the AI hub is disabled or its default API key is used
+- Falls back to a vLLM provider on GPU workspaces or an Ollama provider on CPU workspaces when the AI hub is disabled or its default API key is used
 
 ## Variables
 
@@ -27,6 +27,8 @@ The role:
 - `goose_use_willma`: explicitly enable or disable the AI hub provider
 - `goose_vllm_model`: model name used by the vLLM provider; defaults to `vllm_model` when that variable is supplied
 - `goose_vllm_base_url`: OpenAI-compatible vLLM endpoint
+- `goose_ollama_model`: model name used by the Ollama provider; defaults to `model`
+- `goose_ollama_base_url`: OpenAI-compatible Ollama endpoint
 
 ## See also
 

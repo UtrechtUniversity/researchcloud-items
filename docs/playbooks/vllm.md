@@ -3,18 +3,18 @@
 
 ## Summary
 
-This playbook runs [vLLM](https://docs.vllm.ai/) from a Docker image as an OpenAI-compatible systemd service.
+This playbook runs [vLLM](https://docs.vllm.ai/) from a Docker image as an OpenAI-compatible systemd service on GPU workspaces.
 
 ## Requires
 
 * Debian-based system with rootful Docker installed by the preceding Docker component
-* A model supported by vLLM
+* A GPU workspace with a model supported by vLLM
 * On GPU workspaces, the NVIDIA Container Toolkit must be available from the
   configured package repositories
 
 ## Description
 
-The playbook installs vLLM independently of JupyterHub and Goose. Goose can be configured to use the resulting local OpenAI-compatible endpoint.
+The playbook installs vLLM independently of JupyterHub and Goose. On CPU workspaces it disables and removes the vLLM service; CPU workspaces should use the Ollama component instead. Goose can be configured to use the resulting local OpenAI-compatible endpoint on GPU workspaces.
 
 ## Variables
 

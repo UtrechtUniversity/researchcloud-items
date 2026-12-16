@@ -4,3 +4,5 @@
   gather_facts: true
   roles:
     - role: vllm
+      vars:
+        vllm_enabled: "{{ fact_workspace_has_gpu }}"

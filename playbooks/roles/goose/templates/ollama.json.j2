@@ -1,0 +1,11 @@
+{
+  "name": "Ollama",
+  "engine": "openai",
+  "display_name": "Ollama",
+  "base_url": "{{ goose_ollama_base_url }}",
+  "models": [
+    { "name": "{{ goose_ollama_model }}", "context_limit": {{ goose_ollama_context_limit }} }
+  ],
+  "supports_streaming": true,
+  "requires_auth": false
+}
