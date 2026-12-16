@@ -20,7 +20,14 @@ be configured to use the resulting local OpenAI-compatible endpoint.
 
 ## Variables
 
-See the [vLLM role documentation](../roles/vllm.md) for available variables, including `vllm_model`, `vllm_host`, `vllm_port`, and `vllm_enabled`.
+See the [vLLM role documentation](../roles/vllm.md) for available variables,
+including `vllm_model`, `vllm_host`, `vllm_port`, and `vllm_enabled`.
+`model_id` selects one of the model profiles provided by the vLLM role:
+`qwen4`, `apertus1p5-70b`, or `gpt-oss-120b`.
+
+For example, set the ResearchCloud component parameter or pass the playbook
+variable `model_profile: gpt-oss-120b`. When using the role directly, set
+`vllm_model_profile` instead.
 
 ## See also
 

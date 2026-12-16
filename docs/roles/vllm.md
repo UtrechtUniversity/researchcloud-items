@@ -14,8 +14,8 @@ This role runs [vLLM](https://docs.vllm.ai/) from the official Docker image as a
 
 ## Variables
 
-* `vllm_model`: model identifier; defaults to `Qwen/Qwen4-35B-A3B-FP8`
-* `vllm_image`: Docker image; defaults to `vllm/vllm-openai:qwen4`
+* `vllm_model`: model identifier
+* `vllm_image`: Docker image; defaults to `vllm/vllm-openai:latest`
 * `vllm_host`: listen address; defaults to `0.0.0.0`
 * `vllm_port`: listen port, default `8000`
 * `vllm_extra_args`: additional arguments passed to `vllm serve`
@@ -24,6 +24,14 @@ This role runs [vLLM](https://docs.vllm.ai/) from the official Docker image as a
 * `vllm_enabled`: install and run the service, default `true`
 
 The role is independent of Goose and JupyterHub and can be included directly in another playbook.
+
+The role provides `qwen4`, `apertus1p5-70b`, and `gpt-oss-120b` model
+profiles. Select one by setting `vllm_model_profile`, for example
+`vllm_model_profile: apertus1p5-70b`. The selected profile supplies
+`vllm_image`, `vllm_model`, and `vllm_extra_args`. The Apertus profile uses
+the third-party NVFP4 checkpoint
+`onprem-ai/Apertus-v1.5-70B-NVFP4`, which is intended for a single 96 GB
+RTX PRO 6000 Blackwell GPU.
 
 ## History
 2026 Written by Jelle Treep (Utrecht University)

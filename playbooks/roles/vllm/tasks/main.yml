@@ -1,4 +1,13 @@
 ---
+- name: Validate vLLM model profile
+  ansible.builtin.assert:
+    that:
+      - vllm_model_profile in vllm_model_profiles
+    fail_msg: >-
+      Unknown vLLM model profile '{{ vllm_model_profile }}'. Available profiles:
+      {{ vllm_model_profiles.keys() | list | join(', ') }}.
+  when: vllm_enabled | bool
+
 - name: Set effective vLLM configuration
   ansible.builtin.set_fact:
     vllm_effective_image: "{{ vllm_image }}"

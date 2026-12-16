@@ -6,3 +6,4 @@
     - role: vllm
       vars:
         vllm_enabled: "{{ fact_workspace_has_gpu }}"
+        vllm_model_profile: "{{ model_id | default('qwen4', true) }}"
