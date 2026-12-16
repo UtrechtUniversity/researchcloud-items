@@ -1,32 +1,29 @@
 ---
-- name: Set effective GPU vLLM configuration
-  ansible.builtin.set_fact:
-    vllm_effective_image: "{{ vllm_gpu_image }}"
-    vllm_effective_model: "{{ vllm_gpu_model }}"
-    vllm_effective_host: "{{ vllm_gpu_host }}"
-    vllm_effective_docker_extra_args: "{{ vllm_gpu_docker_extra_args }}"
-    vllm_effective_extra_args: "{{ vllm_gpu_extra_args }}"
-    vllm_effective_environment: "{{ vllm_gpu_environment }}"
-  when: vllm_enabled | bool
-
-- name: Set effective CPU vLLM configuration
+- name: Set effective vLLM configuration
   ansible.builtin.set_fact:
     vllm_effective_image: "{{ vllm_image }}"
     vllm_effective_model: "{{ vllm_model }}"
     vllm_effective_host: "{{ vllm_host }}"
     vllm_effective_docker_extra_args: "{{ vllm_docker_extra_args }}"
     vllm_effective_extra_args: "{{ vllm_extra_args }}"
-    vllm_effective_environment: "{{ vllm_environment | combine({'VLLM_TARGET_DEVICE': 'cpu'}) }}"
-  when:
-    - vllm_enabled | bool
-    - not fact_workspace_has_gpu
+    vllm_effective_environment: "{{ vllm_environment }}"
+  when: vllm_enabled | bool
 
 - name: Validate vLLM configuration
   ansible.builtin.assert:
     that:
       - vllm_effective_model | length > 0
       - vllm_effective_image | length > 0
-    fail_msg: "The effective vLLM model and image must be set when vllm_enabled is true."
+    fail_msg: >-
+      The effective vLLM model and image must be set when vllm_enabled is true.
+  when: vllm_enabled | bool
+
+- name: Validate GPU availability
+  ansible.builtin.assert:
+    that:
+      - fact_workspace_has_gpu | bool
+    fail_msg: >-
+      vLLM requires a GPU workspace. Disable vllm_enabled on CPU workspaces.
   when: vllm_enabled | bool
 
 - name: Install NVIDIA Container Toolkit
@@ -37,7 +34,6 @@
     update_cache: true
   when:
     - vllm_enabled | bool
-    - fact_workspace_has_gpu
 
 - name: Check Docker daemon configuration
   become: true
@@ -47,7 +43,6 @@
   register: vllm_docker_config_before
   when:
     - vllm_enabled | bool
-    - fact_workspace_has_gpu
 
 - name: Configure NVIDIA runtime for Docker
   become: true
@@ -56,7 +51,6 @@
   changed_when: false
   when:
     - vllm_enabled | bool
-    - fact_workspace_has_gpu
 
 - name: Check Docker daemon configuration after NVIDIA runtime setup
   become: true
@@ -66,7 +60,6 @@
   register: vllm_docker_config_after
   when:
     - vllm_enabled | bool
-    - fact_workspace_has_gpu
 
 - name: Restart Docker after NVIDIA runtime setup
   become: true
@@ -75,7 +68,6 @@
     state: restarted
   when:
     - vllm_enabled | bool
-    - fact_workspace_has_gpu
     - vllm_docker_config_before.stat.checksum | default('')
       != vllm_docker_config_after.stat.checksum | default('')
 

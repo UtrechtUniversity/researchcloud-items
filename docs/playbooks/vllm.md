@@ -14,7 +14,9 @@ This playbook runs [vLLM](https://docs.vllm.ai/) from a Docker image as an OpenA
 
 ## Description
 
-The playbook installs vLLM independently of JupyterHub and Goose. On CPU workspaces it disables and removes the vLLM service; CPU workspaces should use the Ollama component instead. Goose can be configured to use the resulting local OpenAI-compatible endpoint on GPU workspaces.
+The playbook installs vLLM independently of JupyterHub and Goose on GPU
+workspaces. CPU workspaces should use the Ollama component instead. Goose can
+be configured to use the resulting local OpenAI-compatible endpoint.
 
 ## Variables
 
