@@ -10,7 +10,7 @@
         headers:
           user: testuser
         return_content: true
-        follow_redirects: true
+        follow_redirects: all
       failed_when: false
       register: jupyterhub_login
       retries: 10

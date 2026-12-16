@@ -10,7 +10,7 @@
         headers:
           user: testuser # mock SRAM login
         return_content: true
-        follow_redirects: true
+        follow_redirects: all
       register: rstudio_login
       failed_when: rstudio_login.failed or rstudio_login.url != 'http://localhost/rstudio/user/testuser/'
       retries: 5

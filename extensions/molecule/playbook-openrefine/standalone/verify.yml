@@ -10,7 +10,7 @@
         headers:
           user: testuser
         return_content: true
-        follow_redirects: true
+        follow_redirects: all
       register: openrefine_login
       failed_when: openrefine_login.failed or openrefine_login.url != 'http://localhost/refine/user/testuser/'
       retries: 5

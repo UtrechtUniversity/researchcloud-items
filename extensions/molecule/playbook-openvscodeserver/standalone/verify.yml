@@ -10,7 +10,7 @@
         headers:
           user: testuser
         return_content: true
-        follow_redirects: true
+        follow_redirects: all
       register: openvscode_login
       failed_when: openvscode_login.failed or openvscode_login.url != 'http://localhost/ide/user/testuser/'
       retries: 5

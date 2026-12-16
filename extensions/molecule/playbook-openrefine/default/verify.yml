@@ -10,7 +10,7 @@
         headers:
           user: testuser # mock SRAM login
         return_content: true
-        follow_redirects: true
+        follow_redirects: all
       register: openrefine_login
       failed_when: openrefine_login.failed or openrefine_login.url != 'http://localhost/user/testuser/openrefine/?redirects=1'
       retries: 5
