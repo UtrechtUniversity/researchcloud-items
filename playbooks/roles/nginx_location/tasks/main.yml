@@ -14,6 +14,8 @@
     name: python3-passlib
 
 - name: Create htpasswd location
+  when:
+    - (nginx_location_auth_info is defined and (nginx_location_auth_info | length) > 0) or (nginx_location_locations | selectattr('auth', 'equalto', 'basic') | list | length) > 0
   ansible.builtin.file:
     path: "{{ nginx_location_htpasswd_path }}"
     owner: root
