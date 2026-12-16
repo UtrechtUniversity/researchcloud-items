@@ -17,6 +17,10 @@
       delay: 3
       until: jupyterhub_login.status == 200
 
+    - name: Debug login
+      ansible.builtin.debug:
+        var: jupyterhub_login
+
     - name: Assert successful login
       ansible.builtin.assert:
         that:
