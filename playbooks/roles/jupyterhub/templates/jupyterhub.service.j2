@@ -5,6 +5,7 @@ Before=nginx.service
 
 [Service]
 Type=simple
+WorkingDirectory={{ jupyterhub_user_home }}
 ExecStart={{ jupyterhub_venv }}/bin/jupyterhub --config={{ jupyterhub_config_dir }}/jupyterhub_config.py
 Restart=on-failure
 RestartSec=10s
