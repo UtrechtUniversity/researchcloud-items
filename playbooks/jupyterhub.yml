@@ -6,6 +6,10 @@
     _jupyterhub_default_pkgs: [] # Extensions that should be installed on the hub (pypi
   roles:
     - role: fact_workspace_info
+      vars:
+        fact_workspace_info_facts:
+          - desktop
+          - gpu
     - role: tigervnc
       when: fact_desktop_workspace and not fact_workspace_has_gpu
     - role: turbovnc

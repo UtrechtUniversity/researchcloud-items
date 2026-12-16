@@ -5,6 +5,9 @@
 
   roles:
     - role: fact_workspace_info
+      vars:
+        fact_workspace_info_facts:
+          - desktop
     - role: install_role
       vars:
         install_role_roles:

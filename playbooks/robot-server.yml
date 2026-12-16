@@ -9,6 +9,9 @@
         robotuser_generate_ssh_key: true
 
     - role: fact_workspace_info
+      vars:
+        fact_workspace_info_facts:
+          - storage
 
   tasks:
     - name: Restrict permissions on data volumes
