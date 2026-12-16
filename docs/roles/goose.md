@@ -27,7 +27,7 @@ The role:
 - `goose_use_willma`: explicitly enable or disable the AI hub provider
 - `goose_vllm_model`: model name used by the vLLM provider; defaults to `vllm_model` when that variable is supplied
 - `goose_vllm_base_url`: OpenAI-compatible vLLM endpoint
-- `goose_ollama_model`: model name used by the Ollama provider; defaults to `model`
+- `goose_ollama_model`: model name used by the Ollama provider; defaults to `ollama_model`
 - `goose_ollama_base_url`: OpenAI-compatible Ollama endpoint
 
 ## See also

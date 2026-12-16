@@ -24,8 +24,10 @@ The playbook:
 
 - `WILLMA_API_KEY`: AI hub API key
 - `goose_use_willma`: explicitly enable or disable the AI hub provider
-- `goose_vllm_model`: model exposed by a separately installed vLLM server; defaults to `vllm_model` when that variable is supplied
-- `goose_ollama_model`: model exposed by Ollama; defaults to the `model` parameter used by `ollama.yml`
+- `model_id`: vLLM model profile selected by the separately installed vLLM playbook
+- `goose_vllm_model`: model exposed by the vLLM server; resolved from `model_id` by default
+- `ollama_model`: model exposed by the separately installed Ollama component
+- `goose_ollama_model`: model exposed by Ollama; defaults to `ollama_model`
 
 ## See also
 

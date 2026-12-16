@@ -2,5 +2,7 @@
 - name: Install Goose
   hosts: all
   gather_facts: true
+  vars_files:
+    - roles/vllm/defaults/main.yml
   roles:
     - role: goose
