@@ -5,6 +5,7 @@ vllm_docker_command: /usr/bin/docker
 vllm_container_name: vllm
 vllm_container_port: 8000
 vllm_port: 8000
+vllm_stop_args: --time=30
 vllm_host: 0.0.0.0
 vllm_docker_extra_args:
   - --privileged
@@ -14,7 +15,6 @@ vllm_model_profile: qwen4
 vllm_model_profiles:
   qwen4:
     image: vllm/vllm-openai:qwen4
-    model_option: ""
     model: Qwen/Qwen4-35B-A3B-FP8
     extra_args: >-
       --trust-remote-code
@@ -32,21 +32,26 @@ vllm_model_profiles:
 
   apertus1p5-70b:
     image: ghcr.io/swiss-ai/vllm_apertus_1.5_release:latest-amd64
-    model_option: --model
-    model: onprem-ai/Apertus-v1.5-70B-NVFP4
+    entrypoint: vllm
+    docker_extra_args:
+      - -v
+      - /opt/apertus-v1.5-70b-nvfp4:/model:ro
+    model: serve /model
+    environment: {}
+    stop_args: ""
+    huggingface_repo: onprem-ai/Apertus-v1.5-70B-NVFP4
+    huggingface_local_dir: /opt/apertus-v1.5-70b-nvfp4
     extra_args: >-
       --dtype auto
-      --max-model-len 16384
-      --kv-cache-dtype fp8
-      --gpu-memory-utilization 0.90
-      --chat-template-content-format string
-      --enable-auto-tool-choice
+      --max-model-len 122000
+      --chat-template /model/chat_template.jinja
+      --served-model-name apertus-v1.5-70b
       --tool-call-parser apertus
+      --enable-auto-tool-choice
       --reasoning-parser apertus
 
   gpt-oss-120b:
     image: vllm/vllm-openai:latest
-    model_option: ""
     model: openai/gpt-oss-120b
     environment:
       VLLM_USE_RUST_FRONTEND: "0"
@@ -60,8 +65,6 @@ vllm_model_profiles:
       --tool-call-parser openai
 
 vllm_image: "{{ vllm_model_profiles[vllm_model_profile].image }}"
-vllm_model_option: >-
-  {{ vllm_model_profiles[vllm_model_profile].model_option | default('') }}
 vllm_model: "{{ vllm_model_profiles[vllm_model_profile].model }}"
 vllm_extra_args: "{{ vllm_model_profiles[vllm_model_profile].extra_args }}"
 vllm_environment: >-
@@ -70,3 +73,4 @@ vllm_environment: >-
     | default({'VLLM_USE_RUST_FRONTEND': '1'})
   }}
 vllm_nvidia_container_toolkit_package: nvidia-container-toolkit
+vllm_huggingface_package: huggingface_hub

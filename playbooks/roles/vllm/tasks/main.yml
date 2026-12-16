@@ -11,10 +11,16 @@
 - name: Set effective vLLM configuration
   ansible.builtin.set_fact:
     vllm_effective_image: "{{ vllm_image }}"
-    vllm_effective_model_option: "{{ vllm_model_option }}"
     vllm_effective_model: "{{ vllm_model }}"
     vllm_effective_host: "{{ vllm_host }}"
-    vllm_effective_docker_extra_args: "{{ vllm_docker_extra_args }}"
+    vllm_effective_entrypoint: >-
+      {{ vllm_model_profiles[vllm_model_profile].entrypoint | default('') }}
+    vllm_effective_docker_extra_args: >-
+      {{ vllm_model_profiles[vllm_model_profile].docker_extra_args
+         | default(vllm_docker_extra_args) }}
+    vllm_effective_stop_args: >-
+      {{ vllm_model_profiles[vllm_model_profile].stop_args
+         | default(vllm_stop_args) }}
     vllm_effective_extra_args: "{{ vllm_extra_args }}"
     vllm_effective_environment: "{{ vllm_environment }}"
   when: vllm_enabled | bool
@@ -80,6 +86,12 @@
     - vllm_enabled | bool
     - vllm_docker_config_before.stat.checksum | default('')
       != vllm_docker_config_after.stat.checksum | default('')
+
+- name: Configure Apertus vLLM model
+  ansible.builtin.include_tasks: models/apertus1p5-70b.yml
+  when:
+    - vllm_enabled | bool
+    - vllm_model_profile == 'apertus1p5-70b'
 
 - name: Check for an existing vLLM systemd service
   become: true
