@@ -1,0 +1,9 @@
+---
+- name: Install Jupyter AI
+  hosts: all
+  gather_facts: true
+  roles:
+    - role: jupyter-ai
+      vars:
+        jupyter_ai_user: jupyter
+        jupyter_ai_venv: /usr/local/jupyterhub
