@@ -14,6 +14,7 @@ vllm_model_profile: qwen4
 vllm_model_profiles:
   qwen4:
     image: vllm/vllm-openai:qwen4
+    model_option: ""
     model: Qwen/Qwen4-35B-A3B-FP8
     extra_args: >-
       --trust-remote-code
@@ -31,6 +32,7 @@ vllm_model_profiles:
 
   apertus1p5-70b:
     image: ghcr.io/swiss-ai/vllm_apertus_1.5_release:latest-amd64
+    model_option: --model
     model: onprem-ai/Apertus-v1.5-70B-NVFP4
     extra_args: >-
       --dtype auto
@@ -44,7 +46,10 @@ vllm_model_profiles:
 
   gpt-oss-120b:
     image: vllm/vllm-openai:latest
+    model_option: ""
     model: openai/gpt-oss-120b
+    environment:
+      VLLM_USE_RUST_FRONTEND: "0"
     extra_args: >-
       --kv-cache-dtype fp8
       --no-enable-prefix-caching
@@ -55,8 +60,13 @@ vllm_model_profiles:
       --tool-call-parser openai
 
 vllm_image: "{{ vllm_model_profiles[vllm_model_profile].image }}"
+vllm_model_option: >-
+  {{ vllm_model_profiles[vllm_model_profile].model_option | default('') }}
 vllm_model: "{{ vllm_model_profiles[vllm_model_profile].model }}"
 vllm_extra_args: "{{ vllm_model_profiles[vllm_model_profile].extra_args }}"
-vllm_environment:
-  VLLM_USE_RUST_FRONTEND: "1"
+vllm_environment: >-
+  {{
+    vllm_model_profiles[vllm_model_profile].environment
+    | default({'VLLM_USE_RUST_FRONTEND': '1'})
+  }}
 vllm_nvidia_container_toolkit_package: nvidia-container-toolkit

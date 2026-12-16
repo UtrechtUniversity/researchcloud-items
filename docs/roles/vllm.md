@@ -28,7 +28,7 @@ The role is independent of Goose and JupyterHub and can be included directly in 
 The role provides `qwen4`, `apertus1p5-70b`, and `gpt-oss-120b` model
 profiles. Select one by setting `vllm_model_profile`, for example
 `vllm_model_profile: apertus1p5-70b`. The selected profile supplies
-`vllm_image`, `vllm_model`, and `vllm_extra_args`. The Apertus profile uses
+`vllm_image`, `vllm_model_option`, `vllm_model`, and `vllm_extra_args`. The Apertus profile uses
 the third-party NVFP4 checkpoint
 `onprem-ai/Apertus-v1.5-70B-NVFP4`, which is intended for a single 96 GB
 RTX PRO 6000 Blackwell GPU.

@@ -11,6 +11,7 @@
 - name: Set effective vLLM configuration
   ansible.builtin.set_fact:
     vllm_effective_image: "{{ vllm_image }}"
+    vllm_effective_model_option: "{{ vllm_model_option }}"
     vllm_effective_model: "{{ vllm_model }}"
     vllm_effective_host: "{{ vllm_host }}"
     vllm_effective_docker_extra_args: "{{ vllm_docker_extra_args }}"
