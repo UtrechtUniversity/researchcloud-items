@@ -15,7 +15,7 @@
         method: GET
         headers:
           user: testuser
-        follow_redirects: true
+        follow_redirects: all
       failed_when: false
       register: jupyterhub_login_testuser
       retries: 5
@@ -33,7 +33,7 @@
         headers:
           user: testuser2
         return_content: true
-        follow_redirects: true
+        follow_redirects: all
       failed_when: false
       register: jupyterhub_login_testuser2
       retries: 5

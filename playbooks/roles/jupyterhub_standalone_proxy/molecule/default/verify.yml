@@ -7,7 +7,7 @@
       ansible.builtin.uri:
         url: http://localhost
         method: GET
-        follow_redirects: true
+        follow_redirects: all
         return_content: true
         headers:
           user: testuser
