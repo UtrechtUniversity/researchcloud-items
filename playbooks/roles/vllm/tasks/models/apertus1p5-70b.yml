@@ -1,23 +1,16 @@
 ---
-- name: Install pip for Hugging Face CLI
-  become: true
-  ansible.builtin.apt:
-    name: python3-pip
-    state: present
-    update_cache: true
-
 - name: Install Hugging Face CLI
   become: true
-  ansible.builtin.pip:
-    name: "{{ vllm_huggingface_package }}"
-    executable: pip3
-    break_system_packages: true
+  ansible.builtin.include_role:
+    name: uv_tool
+  vars:
+    uv_tool_package: "{{ vllm_huggingface_package }}"
 
 - name: Download Hugging Face model
   become: true
   ansible.builtin.command:
     cmd: >-
-      huggingface-cli download
+      /usr/local/uu-pip/bin/huggingface-cli download
       {{ vllm_model_profiles[vllm_model_profile].huggingface_repo }}
       --local-dir {{ vllm_model_profiles[vllm_model_profile].huggingface_local_dir }}
     creates: >-
