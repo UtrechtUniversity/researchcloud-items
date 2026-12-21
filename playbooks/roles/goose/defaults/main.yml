@@ -8,6 +8,7 @@ goose_vllm_model: "{{ vllm_model | default('Qwen/Qwen4-35B-A3B-FP8') }}"
 goose_ollama_base_url: http://127.0.0.1:11434/v1
 goose_ollama_context_limit: 32768
 goose_ollama_model: "{{ ollama_model | default('', true) }}"
+goose_llm_manifest_path: /etc/researchcloud/llm.yml
 goose_jupyterhub_config_path: /usr/local/etc/jupyter/jupyterhub_config.py
 # Default group for the Goose API key environment file when JupyterHub is not present.
 # It will be overridden with ``jupyterhub_allowed_users_group`` when JupyterHub is installed.

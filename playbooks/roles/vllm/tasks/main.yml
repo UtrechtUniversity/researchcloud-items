@@ -42,6 +42,34 @@
       vLLM requires a GPU workspace. Disable vllm_enabled on CPU workspaces.
   when: vllm_enabled | bool
 
+- name: Create ResearchCloud configuration directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ vllm_llm_manifest_path | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: vllm_enabled | bool
+
+- name: Publish the vLLM model manifest
+  become: true
+  ansible.builtin.copy:
+    dest: "{{ vllm_llm_manifest_path }}"
+    content: >-
+      {{
+        {
+          'provider': 'vllm',
+          'models': [vllm_effective_model],
+          'default_model': vllm_effective_model,
+          'profile': vllm_model_profile
+        } | to_nice_yaml
+      }}
+    owner: root
+    group: root
+    mode: "0644"
+  when: vllm_enabled | bool
+
 - name: Install NVIDIA Container Toolkit
   become: true
   ansible.builtin.apt:

@@ -74,3 +74,4 @@ vllm_environment: >-
   }}
 vllm_nvidia_container_toolkit_package: nvidia-container-toolkit
 vllm_huggingface_package: huggingface_hub
+vllm_llm_manifest_path: /etc/researchcloud/llm.yml

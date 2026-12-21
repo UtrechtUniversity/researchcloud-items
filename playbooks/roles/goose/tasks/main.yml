@@ -1,4 +1,16 @@
 ---
+- name: Check for the local LLM manifest
+  become: true
+  ansible.builtin.stat:
+    path: "{{ goose_llm_manifest_path }}"
+  register: goose_llm_manifest_file
+
+- name: Load the local LLM manifest
+  ansible.builtin.include_vars:
+    file: "{{ goose_llm_manifest_path }}"
+    name: goose_llm_manifest
+  when: goose_llm_manifest_file.stat.exists
+
 - name: Determine whether the Willma provider is enabled
   ansible.builtin.set_fact:
     goose_willma_enabled: >-
@@ -9,32 +21,38 @@
 
 - name: Determine the local Goose provider
   ansible.builtin.set_fact:
-    goose_vllm_enabled: "{{ not goose_willma_enabled and fact_workspace_has_gpu }}"
-    goose_ollama_enabled: "{{ not goose_willma_enabled and not fact_workspace_has_gpu }}"
+    goose_vllm_enabled: >-
+      {{
+        not goose_willma_enabled and
+        (goose_llm_manifest.provider | default('')) == 'vllm'
+      }}
+    goose_ollama_enabled: >-
+      {{
+        not goose_willma_enabled and
+        (goose_llm_manifest.provider | default('')) == 'ollama'
+      }}
 
-- name: Validate vLLM model profile for Goose
+- name: Validate the local LLM manifest
   ansible.builtin.assert:
     that:
-      - (model_id | default('qwen4', true)) in vllm_model_profiles
+      - goose_llm_manifest_file.stat.exists
+      - goose_llm_manifest is defined
+      - goose_llm_manifest.provider | default('') in ['ollama', 'vllm']
+      - goose_llm_manifest.models is defined
+      - goose_llm_manifest.models is sequence
+      - goose_llm_manifest.models | length > 0
+      - goose_llm_manifest.default_model | default('') | length > 0
+      - goose_llm_manifest.default_model in goose_llm_manifest.models
     fail_msg: >-
-      Unknown vLLM model profile '{{ model_id | default('qwen4', true) }}'.
-      Available profiles: {{ vllm_model_profiles.keys() | list | join(', ') }}.
-  when: goose_vllm_enabled | bool
+      A valid local LLM manifest is required at {{ goose_llm_manifest_path }}
+      when Goose does not use Willma.
+  when: not goose_willma_enabled | bool
 
-- name: Select vLLM model for Goose
+- name: Select the default local LLM model for Goose
   ansible.builtin.set_fact:
-    goose_vllm_model: >-
-      {{ vllm_model_profiles[model_id | default('qwen4', true)].model }}
-  when: goose_vllm_enabled | bool
-
-- name: Validate Ollama model configuration
-  ansible.builtin.assert:
-    that:
-      - goose_ollama_model | length > 0
-    fail_msg: >-
-      goose_ollama_model must be set when Goose uses Ollama on a CPU workspace.
-      It should match the model pulled by the preceding ollama.yml playbook.
-  when: goose_ollama_enabled | bool
+    goose_vllm_model: "{{ goose_llm_manifest.default_model }}"
+    goose_ollama_model: "{{ goose_llm_manifest.default_model }}"
+  when: not goose_willma_enabled | bool
 
 - name: Create Goose configuration directories for users
   become: true
