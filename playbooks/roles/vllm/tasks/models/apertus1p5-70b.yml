@@ -1,0 +1,18 @@
+---
+- name: Install Hugging Face CLI
+  ansible.builtin.include_role:
+    name: uv_tool
+    apply:
+      become: true
+  vars:
+    uv_tool_package: "{{ vllm_huggingface_package }}"
+
+- name: Download Hugging Face model
+  become: true
+  ansible.builtin.command:
+    cmd: >-
+      /usr/local/uu-pip/bin/hf download
+      {{ vllm_model_profiles[vllm_model_profile].huggingface_repo }}
+      --local-dir {{ vllm_model_profiles[vllm_model_profile].huggingface_local_dir }}
+    creates: >-
+      {{ vllm_model_profiles[vllm_model_profile].huggingface_local_dir }}/config.json

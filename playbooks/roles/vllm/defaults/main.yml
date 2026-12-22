@@ -1,0 +1,77 @@
+---
+vllm_enabled: true
+vllm_service_name: vllm
+vllm_docker_command: /usr/bin/docker
+vllm_container_name: vllm
+vllm_container_port: 8000
+vllm_port: 8000
+vllm_stop_args: --time=30
+vllm_host: 0.0.0.0
+vllm_docker_extra_args:
+  - --privileged
+  - -v
+  - /root/.cache/huggingface:/root/.cache/huggingface
+vllm_model_profile: qwen4
+vllm_model_profiles:
+  qwen4:
+    image: vllm/vllm-openai:qwen4
+    model: Qwen/Qwen4-35B-A3B-FP8
+    extra_args: >-
+      --trust-remote-code
+      --enable-prefix-caching
+      --tensor-parallel-size 1
+      --max-model-len auto
+      --disable-flashinfer-autotune
+      --kv-cache-dtype nvfp4
+      --attention-config.indexer_kv_dtype fp8
+      --enable-auto-tool-choice
+      --tool-call-parser qwen4
+      --reasoning-parser qwen4
+      --speculative-config '{"method":"mtp","num_speculative_tokens":3,
+      "index_share_for_mtp_iteration":true}'
+
+  apertus1p5-70b:
+    image: ghcr.io/swiss-ai/vllm_apertus_1.5_release:latest-amd64
+    entrypoint: vllm
+    docker_extra_args:
+      - -v
+      - /opt/apertus-v1.5-70b-nvfp4:/model:ro
+    model: serve /model
+    environment: {}
+    stop_args: ""
+    huggingface_repo: onprem-ai/Apertus-v1.5-70B-NVFP4
+    huggingface_local_dir: /opt/apertus-v1.5-70b-nvfp4
+    extra_args: >-
+      --dtype auto
+      --max-model-len 122000
+      --chat-template /model/chat_template.jinja
+      --served-model-name apertus-v1.5-70b
+      --tool-call-parser apertus
+      --enable-auto-tool-choice
+      --reasoning-parser apertus
+
+  gpt-oss-120b:
+    image: vllm/vllm-openai:latest
+    model: openai/gpt-oss-120b
+    environment:
+      VLLM_USE_RUST_FRONTEND: "0"
+    extra_args: >-
+      --kv-cache-dtype fp8
+      --no-enable-prefix-caching
+      --max-cudagraph-capture-size 2048
+      --max-num-batched-tokens 8192
+      --stream-interval 20
+      --enable-auto-tool-choice
+      --tool-call-parser openai
+
+vllm_image: "{{ vllm_model_profiles[vllm_model_profile].image }}"
+vllm_model: "{{ vllm_model_profiles[vllm_model_profile].model }}"
+vllm_extra_args: "{{ vllm_model_profiles[vllm_model_profile].extra_args }}"
+vllm_environment: >-
+  {{
+    vllm_model_profiles[vllm_model_profile].environment
+    | default({'VLLM_USE_RUST_FRONTEND': '1'})
+  }}
+vllm_nvidia_container_toolkit_package: nvidia-container-toolkit
+vllm_huggingface_package: huggingface_hub
+vllm_llm_manifest_path: /etc/researchcloud/llm.yml

@@ -1,0 +1,19 @@
+---
+- name: Install Willma provider config for users
+  become: true
+  ansible.builtin.template:
+    src: willma.json.j2
+    dest: "{{ item.home }}/.config/goose/custom_providers/willma.json"
+    owner: "{{ item.user }}"
+    group: "{{ item.group | default(item.user) }}"
+    mode: "0640"
+  loop: "{{ fact_regular_users }}"
+
+- name: Install Willma provider config for new users
+  become: true
+  ansible.builtin.template:
+    src: willma.json.j2
+    dest: /etc/skel/.config/goose/custom_providers/willma.json
+    owner: root
+    group: root
+    mode: "0644"
